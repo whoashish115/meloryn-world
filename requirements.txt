@@ -1,0 +1,6 @@
+# Local machine (play the game, play the world model).
+# For GPU play on your RTX 3050 install PyTorch with CUDA from https://pytorch.org (pip command there).
+numpy>=1.26
+pillow>=10
+pygame-ce>=2.4
+torch>=2.3

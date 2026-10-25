@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.pt
+*.pt.tmp
+runs/
+samples/
+eval/
+.env
