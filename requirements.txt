@@ -4,3 +4,10 @@ numpy>=1.26
 pillow>=10
 pygame-ce>=2.4
 torch>=2.3
+aiohttp>=3.9            # serve_wm.py
+
+# Publishing and tracking (optional)
+wandb>=0.17
+huggingface_hub>=0.30
+safetensors>=0.4
+gradio>=5
