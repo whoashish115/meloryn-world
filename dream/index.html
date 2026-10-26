@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-time="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meloryn, dreamed</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="256" height="144" aria-label="Dreamed game"></canvas>
+
+  <section id="title" class="screen show" aria-label="Title screen">
+    <div class="layer sky"></div><div class="layer mid"></div><div class="layer near"></div>
+    <div class="ground"></div>
+    <div class="deco" style="--x:206;--img:url(art/mushroom.png);--w:16;--h:32"></div>
+    <div class="deco" style="--x:224;--img:url(art/block.png);--w:16;--h:16"></div>
+    <div class="deco" style="--x:30;--img:url(art/flower.png);--w:16;--h:16"></div>
+    <div class="actor bob2" style="--x:196;--y:34;--img:url(art/ghost.png);--w:20;--h:16;--n:2;--d:.5s"></div>
+    <div class="actor bob1" style="--x:18;--y:40;--img:url(art/bat.png);--w:20;--h:16;--n:2;--d:.3s"></div>
+    <div class="actor on" style="--x:150;--img:url(art/mochi.png);--w:20;--h:16;--n:2;--d:.56s"></div>
+    <div class="actor on lumi" style="--x:70;--img:url(art/lumi-run.png);--w:28;--h:18;--n:4;--d:.44s"></div>
+    <div id="motes" aria-hidden="true"></div>
+    <div class="center">
+      <h1 class="logo" aria-label="Meloryn"></h1>
+      <p class="sub">a game dreamed by a neural network</p>
+      <div class="menu" id="menu" hidden>
+        <button class="pbtn main" id="go">Start dreaming</button>
+        <div class="row">
+          <button class="pbtn" data-open="how">How it works</button>
+          <button class="pbtn" data-open="controls">Controls</button>
+          <button class="pbtn" id="time" aria-label="Switch day and night">Night</button>
+        </div>
+      </div>
+      <div class="loader" id="loader">
+        <div class="bar"><i id="fill"></i></div>
+        <p id="msg" role="status">Waking up…</p>
+      </div>
+    </div>
+    <p class="foot">This screen uses art from the original game. Once you start, every frame is dreamed.</p>
+  </section>
+
+  <section id="how" class="screen panel" role="dialog" aria-label="How it works"><div class="card">
+    <h2>How it works</h2>
+    <p>There is no game engine here: no levels, no physics, no sprites. A neural network looks at its last few frames
+      and the keys you are holding, and draws the next frame. Then it does it again.</p>
+    <p>It learned by watching a scripted player in the original Meloryn. It remembers less than a second, so if you turn
+      back, the world may have changed behind you.</p>
+    <p class="dim" id="facts"></p>
+    <button class="pbtn main" data-close>Back</button>
+  </div></section>
+
+  <section id="controls" class="screen panel" role="dialog" aria-label="Controls"><div class="card">
+    <h2>Controls</h2>
+    <dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></dt><dd>move</dd>
+      <dt><kbd>Space</kbd></dt><dd>jump, hold for higher</dd>
+      <dt><kbd>X</kbd></dt><dd>slash</dd>
+      <dt><kbd>R</kbd></dt><dd>start a new dream</dd>
+      <dt><kbd>Esc</kbd></dt><dd>pause</dd>
+    </dl>
+    <button class="pbtn main" data-close>Back</button>
+  </div></section>
+
+  <section id="pause" class="screen panel" role="dialog" aria-label="Paused"><div class="card">
+    <h2>Paused</h2>
+    <button class="pbtn main" id="resume">Keep dreaming</button>
+    <button class="pbtn" id="again">New dream</button>
+    <button class="pbtn" data-open="controls">Controls</button>
+    <button class="pbtn" id="home">Title screen</button>
+  </div></section>
+
+  <div id="hud" class="chip"></div>
+  <button id="pausebtn" class="chip" aria-label="Pause">II</button>
+  <div class="pad" data-k="left" style="left:2cqw">◀</div><div class="pad" data-k="right" style="left:13cqw">▶</div>
+  <div class="pad" data-k="attack" style="right:13cqw">Slash</div><div class="pad" data-k="jump" style="right:2cqw">Jump</div>
+  <div id="fade"></div>
+  <div id="warn">TEST BUILD · untrained weights · what you see is noise, not a game</div>
+</div>
+<script type="module" src="player.js"></script>
+</body>
+</html>

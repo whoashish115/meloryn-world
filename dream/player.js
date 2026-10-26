@@ -1,0 +1,231 @@
+// Plays the world model in the browser: the same sampler as wm/diffusion.py sample_next, on WebGPU.
+const REMOTE = !!window.MELORYN_REMOTE;                // true when served by serve_wm.py: the model runs on a server GPU
+const ort = REMOTE ? null : await import("./ort/ort.webgpu.min.mjs");
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const FPS = 20, GRAPHS = ["dream.onnx"];
+if (ort) {
+  ort.env.wasm.wasmPaths = new URL("./ort/", import.meta.url).href;
+  ort.env.wasm.numThreads = 1;
+  ort.env.logLevel = "error";
+}
+
+let meta, S, starts, ctxZ, ctxA, frameSize, backend = "", dreaming = null;
+let lut, running = false, playing = false, busyMs = 0, fps = 0, frames = 0;
+const keys = new Set();
+const g2d = $("c").getContext("2d"), img = g2d.createImageData(256, 144);
+
+/* ---------- size: whole multiples of 256x144, at most 3x unless fullscreen ---------- */
+function fit() {
+  const k = Math.min(innerWidth / 256, innerHeight / 144, document.fullscreenElement ? 99 : 3) || 2;
+  $("stage").style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width
+}
+addEventListener("resize", fit);
+document.addEventListener("fullscreenchange", fit);
+fit();
+
+/* ---------- the dream ---------- */
+function randn(n) {
+  const o = new Float32Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const r = Math.sqrt(-2 * Math.log(1 - Math.random())), t = 2 * Math.PI * Math.random();
+    o[i] = r * Math.cos(t);
+    if (i + 1 < n) o[i + 1] = r * Math.sin(t);
+  }
+  return o;
+}
+
+function reset() {
+  if (REMOTE) return send({ reset: true });
+  const k = Math.floor(Math.random() * meta.n_starts), n = meta.T - 1;
+  ctxZ = starts.slice(k * n * frameSize, (k + 1) * n * frameSize);
+  ctxA = meta.start_actions[k].slice();
+}
+
+function action() {
+  const dx = (keys.has("right") ? 1 : 0) - (keys.has("left") ? 1 : 0);
+  return { 0: 0, "-1": 1, 1: 2 }[dx] * 4 + (keys.has("jump") ? 2 : 0) + (keys.has("attack") ? 1 : 0);
+}
+
+async function dreamFrame() {
+  const n = meta.T - 1, dims = [meta.zc, meta.h, meta.w], a = action(), z = ctxZ, acts = ctxA;
+  const { idx, new: fresh } = await S.run({
+    z: new ort.Tensor("float32", z.slice(), [1, n, ...dims]),
+    a: new ort.Tensor("int64", BigInt64Array.from(acts, BigInt), [1, n]),
+    noise: new ort.Tensor("float32", randn(z.length), [1, n, ...dims]),
+    x: new ort.Tensor("float32", randn(frameSize), [1, 1, ...dims]),
+    act: new ort.Tensor("int64", BigInt64Array.of(BigInt(a)), [1, 1]),
+  });
+  if (z !== ctxZ) return;                         // a new dream started meanwhile
+  const px = new Uint32Array(img.data.buffer);
+  for (let i = 0; i < px.length; i++) px[i] = lut[idx.data[i]];
+  g2d.putImageData(img, 0, 0);
+  z.copyWithin(0, frameSize);
+  z.set(fresh.data, (n - 1) * frameSize);
+  acts.shift();
+  acts.push(a);
+  frames++;
+}
+
+/* ---------- the dream, on a server GPU ---------- */
+let sock = null, lastSent = "", lastFrame = 0;
+function send(extra = {}) {
+  const m = JSON.stringify({ a: action(), on: running, ...extra });
+  if (sock?.readyState === 1 && (m !== lastSent || extra.reset)) { sock.send(m); lastSent = m; }
+}
+async function draw(buf) {
+  const raw = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+  const px = new Uint32Array(img.data.buffer), now = performance.now();
+  for (let i = 0; i < px.length; i++) px[i] = lut[raw[i]];
+  g2d.putImageData(img, 0, 0);
+  frames++;
+  if (lastFrame) fps = fps ? 0.9 * fps + 100 / (now - lastFrame) : 1000 / (now - lastFrame);
+  lastFrame = now;
+  $("hud").textContent = `${fps.toFixed(1)} dreamed frames/s`;
+}
+function connect() {
+  return new Promise((ok, bad) => {
+    const key = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+    sock = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    sock.onopen = () => sock.send(JSON.stringify({ key }));
+    sock.binaryType = "arraybuffer";
+    sock.onmessage = (e) => {
+      if (typeof e.data !== "string") return draw(e.data);
+      const m = JSON.parse(e.data);
+      if (m.error) { go(false); playing = false; show("title", true); document.body.classList.remove("playing"); $("menu").hidden = true; $("loader").hidden = false; $("msg").textContent = m.error; return bad(new Error(m.error)); }
+      setPalette(m.palette);
+      meta = { params: m.params, trained: true };
+      ok();
+    };
+    sock.onerror = () => bad(new Error("Cannot reach the dream server."));
+    sock.onclose = () => { if (meta) $("hud").textContent = "Connection closed. Reload to dream again."; };
+    setInterval(send, 30);
+  });
+}
+const setPalette = (p) => (lut = Uint32Array.from(p, ([r, g, b]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0));
+
+async function loop() {
+  if (REMOTE) return send();
+  await dreaming;                                 // never run two frames at once
+  let last = performance.now();
+  while (running) {
+    const t0 = performance.now();
+    await (dreaming = dreamFrame());
+    busyMs = performance.now() - t0;
+    await sleep(Math.max(0, 1000 / FPS - busyMs));
+    const now = performance.now();
+    fps = fps ? 0.9 * fps + 100 / (now - last) : 1000 / (now - last);
+    last = now;
+    $("hud").textContent = `${fps.toFixed(1)} dreamed frames/s`;
+  }
+}
+
+/* ---------- loading ---------- */
+async function load() {
+  if (REMOTE) {
+    $("msg").textContent = "Reaching the dream server…";
+    await connect();
+    $("facts").textContent = `${(meta.params / 1e6).toFixed(0)} million parameters, running on the server's graphics card.`;
+    $("loader").hidden = true;
+    $("menu").hidden = false;
+    return;
+  }
+  meta = await (await fetch("meta.json")).json();
+  $("warn").style.display = meta.trained ? "none" : "block";
+  frameSize = meta.zc * meta.h * meta.w;
+  setPalette(meta.palette);
+  starts = new Float32Array(await (await fetch("starts.bin")).arrayBuffer());
+  const total = Object.values(meta.sizes || {}).reduce((a, b) => a + b, 0) || 1, files = {};
+  let got = 0;
+  for (const name of GRAPHS) {
+    const reader = (await fetch(name)).body.getReader(), parts = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      $("fill").style.width = `${Math.min(100, (100 * got) / total)}%`;
+      $("msg").textContent = `Gathering dreams… ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB`;
+    }
+    files[name] = new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+  $("msg").textContent = "Falling asleep…";
+  const make = (name, ep, extra = {}) => ort.InferenceSession.create(files[name], { executionProviders: [ep], ...extra });
+  const gpu = navigator.gpu && (await navigator.gpu.requestAdapter().catch(() => null));
+  for (backend of gpu ? ["webgpu", "wasm"] : ["wasm"]) {
+    try {
+      S = await make("dream.onnx", backend);
+      reset();
+      if (backend === "webgpu") await dreamFrame();           // compile shaders now, not on the first real frame
+      break;
+    } catch (e) {
+      console.warn(`${backend} failed`, e);
+      if (backend === "wasm") throw e;
+    }
+  }
+  g2d.clearRect(0, 0, 256, 144);
+  $("facts").textContent = `${(meta.params / 1e6).toFixed(0)} million parameters, running on your own ${backend === "webgpu" ? "graphics card" : "processor"}.`;
+  $("loader").hidden = backend === "webgpu";
+  if (backend !== "webgpu") $("msg").textContent = "This browser has no WebGPU, so the dream will be very slow. Try Chrome or Edge on a computer.";
+  $("menu").hidden = false;
+}
+
+/* ---------- screens ---------- */
+const show = (id, on) => $(id).classList.toggle("show", on);
+const opened = () => ["how", "controls", "pause"].find((i) => $(i).classList.contains("show"));
+async function fadeTo(fn) {
+  $("fade").classList.add("on");
+  await sleep(400);
+  fn();
+  await sleep(60);
+  $("fade").classList.remove("on");
+}
+function go(on) {
+  if (on && !running) { running = true; loop(); }
+  if (!on) running = false;
+  if (REMOTE) { lastFrame = 0; send(); }
+}
+function pause() { keys.clear(); go(false); show("pause", true); $("resume").focus(); }
+function closeTop() {
+  const id = opened();
+  if (id) show(id, false);
+  if (playing && !opened()) go(true);
+}
+const restart = () => { reset(); fps = 0; };
+$("go").onclick = () => fadeTo(() => { restart(); show("title", false); playing = true; document.body.classList.add("playing"); go(true); });
+$("resume").onclick = closeTop;
+$("again").onclick = () => { restart(); closeTop(); };
+$("pausebtn").onclick = pause;
+$("home").onclick = () => fadeTo(() => { go(false); playing = false; show("pause", false); show("title", true); document.body.classList.remove("playing"); });
+for (const b of document.querySelectorAll("[data-open]")) b.onclick = () => show(b.dataset.open, true);
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => show(b.closest(".screen").id, false);
+$("time").onclick = () => {
+  const night = document.documentElement.dataset.time !== "night";
+  document.documentElement.dataset.time = night ? "night" : "day";
+  $("time").textContent = night ? "Day" : "Night";
+};
+document.querySelector(".logo").innerHTML = [..."Meloryn"]
+  .map((ch, i) => `<span aria-hidden="true" style="animation-delay:${i * 0.11}s">${ch}</span>`).join("");
+$("motes").innerHTML = Array.from({ length: 12 }, (_, i) =>
+  `<i style="left:${(i * 37) % 96}%;top:${48 + ((i * 23) % 34)}%;animation-duration:.7s,${6 + (i % 5)}s;animation-delay:0s,${-i * 0.9}s"></i>`).join("");
+
+/* ---------- input ---------- */
+const MAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", " ": "jump", z: "jump", ArrowUp: "jump", w: "jump", x: "attack", j: "attack" };
+const name = (e) => MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (opened()) closeTop(); else if (playing) pause(); return; }
+  if (!playing || opened()) return;               // menus keep normal keyboard behaviour
+  if (name(e)) { keys.add(name(e)); e.preventDefault(); }
+  else if (e.key.toLowerCase() === "r") restart();
+});
+addEventListener("keyup", (e) => keys.delete(name(e)));
+addEventListener("blur", () => keys.clear());
+for (const p of document.querySelectorAll(".pad")) {
+  p.addEventListener("pointerdown", (e) => { keys.add(p.dataset.k); p.setPointerCapture(e.pointerId); });
+  for (const ev of ["pointerup", "pointercancel"]) p.addEventListener(ev, () => keys.delete(p.dataset.k));
+}
+addEventListener("touchstart", () => document.body.classList.add("touch"), { once: true });
+
+window.__dream = { frame: () => dreamFrame(), keys, reset, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
+load().catch((e) => { console.error(e); $("msg").textContent = `Could not start: ${e.message}`; });
