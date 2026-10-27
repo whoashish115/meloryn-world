@@ -18,10 +18,12 @@ class VAEConfig:
     n_res: int = 2
     zc: int = 8
     n_colors: int = N_COLORS
+    dec_ch: tuple = None     # decoder widths if different: it runs every played frame, the encoder does not
 
 
 VAE_CONFIGS = {
-    "base": VAEConfig(),
+    "base": VAEConfig(ch=(32, 64, 128), n_res=1),  # encodes every training frame and decodes every played one: keep it light
+    "game": VAEConfig(ch=(16, 32, 64), n_res=1),  # light decoder for the browser game
     "tiny": VAEConfig(ch=(32, 32, 64), n_res=1),   # for local smoke tests
 }
 
@@ -65,7 +67,7 @@ class Encoder(nn.Module):
 class Decoder(nn.Module):
     def __init__(self, cfg: VAEConfig):
         super().__init__()
-        ch = list(reversed(cfg.ch))
+        ch = list(reversed(cfg.dec_ch or cfg.ch))
         self.conv_in = nn.Conv2d(cfg.zc, ch[0], 3, padding=1)
         layers, cin = [ResBlock(ch[0], ch[0])], ch[0]
         for i, c in enumerate(ch):
@@ -132,6 +134,7 @@ def vae_to_ckpt(vae: FrameVAE) -> dict:
 def vae_from_ckpt(ck: dict) -> FrameVAE:
     cfg = dict(ck["config"])
     cfg["ch"] = tuple(cfg["ch"])
+    cfg["dec_ch"] = tuple(cfg["dec_ch"]) if cfg.get("dec_ch") else None
     saved = ck["state"]["palette"].float()
     current = torch.tensor(PALETTE, dtype=torch.float32) / 127.5 - 1.0
     if saved.shape != current.shape or not torch.allclose(saved, current, atol=1e-4):
