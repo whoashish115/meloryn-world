@@ -1,7 +1,7 @@
 """Lumi, the heroine: a small, simple, original chibi girl (12 x 16 px, facing right).
 
 Short white bob with a shine, red flower clip, violet eyes, a small red mouth, plain purple dress,
-little hands, a white frilled hem and shoes. Egg-shaped and about one tile tall.
+a black open jacket, a white chain, little hands, a white frilled hem and shoes. Egg-shaped and about one tile tall.
 """
 
 W, H = 12, 16
@@ -11,7 +11,7 @@ COLORS = dict(
     F=(255, 255, 255),                                           # hair shine
     A=(242, 240, 253), a=(204, 200, 236), Z=(160, 150, 210),     # white hair
     I=(200, 140, 250), J=(104, 54, 172),                         # violet eyes
-    S=(128, 86, 190), s=(94, 60, 150),                           # purple dress
+    S=(128, 86, 190), s=(62, 56, 74),                            # purple dress, black jacket
     O=(250, 248, 255), o=(210, 204, 238),                        # white collar / frills
     R=(236, 58, 100), Q=(168, 30, 70), Y=(255, 214, 110),        # flower, ribbon
     N=(116, 74, 96),                                             # shoes
@@ -29,13 +29,13 @@ HEAD = [
     "KAECIICIIEAK",
     ".KACCRRCCAK.",
 ]
-BODY = {                                   # rows 10-15
-    "stand": ["..KSSSSSSK..", ".KSKSSSSKSK.", ".KCKSSSSKCK.", "..KSSsSSsK..", ".KOoOoOoOoK.", "...NK..KN..."],
-    "run_a": ["..KSSSSSSK..", ".KSKSSSSKSK.", ".KCKSSSSKCK.", "..KSSsSSsK..", ".KOoOoOoOoK.", ".NK.....KN.."],
-    "run_b": ["..KSSSSSSK..", ".KSKSSSSKSK.", ".KCKSSSSKCK.", "..KSSsSSsK..", "..KOoOoOoK..", "....KNNK...."],
-    "jump":  ["..KSSSSSSK..", "KSKKSSSSKKSK", "KC.KSSSSK.CK", "..KSSsSSsK..", "KOoOoOoOoOoK", "..NK....KN.."],
-    "fall":  ["..KSSSSSSK..", ".KSKSSSSKSK.", ".KCKSSSSKCK.", ".KSSSsSSsSK.", "KOoOoOoOoOoK", "...N....N..."],
-    "attack": ["..KSSSSSSKKK", ".KSKSSSSSSCK", ".KCKSSSSKKK.", "..KSSsSSsK..", ".KOoOoOoOoK.", ".NK.....KN.."],
+BODY = {                                   # rows 10-15: black open jacket (s) over the purple dress (S), white chain (O)
+    "stand": ["..KsOSSOsK..", ".KssSOOSssK.", ".KCsSSSSsCK.", "..KsSSSSsK..", "..KOoOoOoK..", "...NK..KN..."],
+    "run_a": ["..KsOSSOsK..", ".KssSOOSssK.", ".KCsSSSSsCK.", "..KsSSSSsK..", "..KOoOoOoK..", ".NK.....KN.."],
+    "run_b": ["..KsOSSOsK..", ".KssSOOSssK.", ".KCsSSSSsCK.", "..KsSSSSsK..", "..KOoOoOoK..", "....KNNK...."],
+    "jump":  ["..KsOSSOsK..", "KsssSOOSsssK", "KCKsSSSSsKCK", "..KsSSSSsK..", ".KOoOoOoOoK.", "..NK....KN.."],
+    "fall":  ["..KsOSSOsK..", ".KssSOOSssK.", ".KCsSSSSsCK.", "..KsSSSSsK..", ".KOoOoOoOoK.", "...N....N..."],
+    "attack": ["..KsOSSOsKKK", ".KssSOOSssCK", ".KCsSSSSsKK.", "..KsSSSSsK..", "..KOoOoOoK..", ".NK.....KN.."],
 }
 
 
@@ -82,7 +82,7 @@ def frames():
                        (9, 5): "K", (9, 6): "K"})
     hurt = _edit(HEAD, hurt_edits)
     run_body = BODY["run_a"][:4]
-    hems = [".KOoOoOoOoK.", "..KOoOoOoK..", ".KOoOoOoOoK.", "..KOoOoOoK.."]
+    hems = ["..KOoOoOoK.."] * 4
     f = {
         "idle0": HEAD + BODY["stand"],
         "idle1": blink + BODY["stand"],

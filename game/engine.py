@@ -10,7 +10,7 @@ import numpy as np
 from . import assets as A
 from . import heroine as HERO
 from .assets import (EMPTY, GTOP, GTOP_L, GTOP_R, GROUND, BLOCK, PILLAR, PILLAR_TOP, LEDGE, SPIKES,
-                     FLOWER, GRASS, TORO, LANTERN_B, LANTERN_T, TP, SCREEN_W, SCREEN_H, TILE)
+                     FLOWER, GRASS, SPRING, CRUMBLE, TP, SCREEN_W, SCREEN_H, TILE)
 
 ROWS = SCREEN_H // TILE          # 9
 FPS = 20
@@ -40,19 +40,58 @@ SPR_DX, SPR_DY, PW, PH = HERO.HITBOX   # heroine hitbox; sprite drawn at (px - S
 MAX_HP = 3
 FADE_FRAMES, DIE_FRAMES, WIN_FRAMES = 8, 22, 26
 ATTACK_FRAMES, ATTACK_CD = 7, 10
-THORNLING, WISP, BAT = 0, 1, 2
+THORNLING, WISP, BAT, HOPPER, JELLY, SPITTER, SEED, CRAB, SHARD, BOSS = range(10)
+MEADOW, NIGHT, FOREST, STONE, DESERT, SNOW, SPACE, CASTLE = range(8)
+N_BIOMES = 8
+# which monsters live where: (walkers, floaters, flyers)
+FAUNA = {MEADOW: ((THORNLING,), (WISP,), (BAT,)), NIGHT: ((THORNLING,), (WISP,), (BAT,)),
+         FOREST: ((HOPPER, SPITTER, THORNLING), (WISP,), (BAT,)), STONE: ((CRAB, THORNLING, HOPPER), (JELLY,), (BAT,)),
+         DESERT: ((CRAB, SPITTER, CRAB), (WISP,), (BAT,)), SNOW: ((HOPPER, THORNLING), (WISP, JELLY), (BAT,)),
+         SPACE: ((CRAB, SPITTER), (JELLY, JELLY, WISP), (BAT,)), CASTLE: ((THORNLING, CRAB), (WISP,), (BAT,))}
+SPRING_V, CRUMBLE_T, CRUMBLE_BACK, BOSS_HP = 11.6, 14, 80, 6
 
 _BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 BAYER = np.tile(_BAYER, (SCREEN_H // 4, SCREEN_W // 4))
 
 
 class Level:
-    __slots__ = ("grid", "W", "theme", "enemies", "motes", "goal_col", "goal_row")
+    __slots__ = ("grid", "W", "theme", "enemies", "motes", "hearts", "goal_col", "goal_row")
 
 
-def generate_level(seed: int) -> Level:
+def boss_level(seed: int) -> Level:
+    """Violet castle: a short way, then the queen's hall. The portal opens when she is beaten."""
     rng = np.random.default_rng(seed)
-    W = int(rng.integers(110, 171))
+    W, h = 64, 7
+    g = np.zeros((ROWS, W), np.uint8)
+    g[h:] = GROUND
+    g[h] = GTOP
+    for c in (9, 14):
+        g[h - 2, c], g[h - 1, c] = PILLAR_TOP, PILLAR
+    g[h - 1, 18 + int(rng.integers(0, 2))] = SPIKES
+    for c in (27, 28, 29, 41, 42, 43):
+        g[h - 3, c] = LEDGE
+    g[h - 1, 35] = SPRING
+    for c in range(2, W, 3):
+        if g[h - 1, c] == EMPTY and rng.random() < 0.3:
+            g[h - 1, c] = FLOWER if rng.random() < 0.5 else GRASS
+    L = Level()
+    L.grid, L.W, L.goal_col, L.goal_row, L.theme = g, W, W - 8, h, CASTLE
+    L.enemies = [(THORNLING, 21 * TILE, h * TILE - 14), (BOSS, 44 * TILE, h * TILE - 42)]
+    L.motes = [(c * TILE + 4, (h - 4) * TILE + 4) for c in (27, 28, 29, 41, 42, 43)]
+    L.hearts = [(24 * TILE + 4, (h - 2) * TILE + 4), (28 * TILE + 4, (h - 5) * TILE), (42 * TILE + 4, (h - 5) * TILE)]
+    return L
+
+
+def generate_level(seed: int, theme: int = MEADOW) -> Level:
+    if theme == CASTLE:
+        return boss_level(seed)
+    rng = np.random.default_rng(seed)
+    W = int(rng.integers(80, 126))
+    walkers, floaters, flyers = FAUNA[theme]
+    hearts = []
+
+    def pick(kinds):
+        return kinds[int(rng.integers(len(kinds)))]
     g = np.zeros((ROWS, W), np.uint8)
     enemies, motes = [], []
 
@@ -93,8 +132,11 @@ def generate_level(seed: int) -> Level:
                     g[h - 1, c] = SPIKES
             if n >= 4 and rng.random() < 0.45 and h - 3 >= 1:           # one-way ledges
                 c0, m = x + int(rng.integers(0, max(1, n - 3))), int(rng.integers(2, 5))
+                kind = CRUMBLE if rng.random() < 0.25 else LEDGE
                 for c in range(c0, min(c0 + m, x + n)):
-                    g[h - 3, c] = LEDGE
+                    g[h - 3, c] = kind
+                if rng.random() < 0.18 and h - 5 >= 1:
+                    hearts.append((c0 * TILE + 4, (h - 4) * TILE + 2))
                 if rng.random() < 0.5:
                     mote_row(c0, m, h - 4)
                 if rng.random() < 0.3 and h - 6 >= 1:
@@ -102,14 +144,24 @@ def generate_level(seed: int) -> Level:
                         g[h - 6, c] = LEDGE
             elif rng.random() < 0.4:
                 mote_row(x + 1, int(rng.integers(2, 6)), h - 2)
+            if n >= 4 and rng.random() < 0.12:                           # a heart on the way
+                hearts.append(((x + int(rng.integers(1, n))) * TILE + 4, (h - 2) * TILE + 2))
+            if n >= 5 and rng.random() < 0.18:
+                c0 = x + int(rng.integers(1, n - 1))
+                if g[h - 1, c0] == EMPTY:
+                    g[h - 1, c0] = SPRING
+            if theme in (STONE, SNOW) and n >= 4 and rng.random() < 0.5:     # falling spikes hang from above
+                enemies.append((SHARD, (x + int(rng.integers(1, n))) * TILE + 3, 0))
             for c in range(x, x + n):
                 deco(c, h)
             if n >= 5:
                 e = rng.random()
                 if e < 0.40:
-                    enemies.append((THORNLING, (x + int(rng.integers(2, n))) * TILE, h * TILE - 14))
+                    k, c = pick(walkers), x + int(rng.integers(2, n))
+                    if k != SPITTER or g[h - 1, c] in (EMPTY, GRASS, FLOWER):
+                        enemies.append((k, c * TILE, h * TILE - Enemy.SIZE[k][1]))
                 elif e < 0.62:
-                    enemies.append((WISP, (x + int(rng.integers(2, n))) * TILE, (h - 3) * TILE))
+                    enemies.append((pick(floaters), (x + int(rng.integers(2, n))) * TILE, (h - 3) * TILE))
                 elif e < 0.74 and h - 5 >= 0:
                     enemies.append((BAT, (x + int(rng.integers(2, n))) * TILE, max(h - 5, 1) * TILE))
             x += n
@@ -119,6 +171,8 @@ def generate_level(seed: int) -> Level:
             if rng.random() < 0.35:
                 for c in range(x, x + n):
                     g[h - 2, c] = LEDGE
+                if rng.random() < 0.35:                                # a bridge that does not hold for long
+                    g[h - 2, x:x + n] = CRUMBLE
                 last = "bridge"
             else:
                 if rng.random() < 0.5:
@@ -174,23 +228,30 @@ def generate_level(seed: int) -> Level:
         g[top, c] = GTOP_L if (l_open and not r_open) else GTOP_R if (r_open and not l_open) else GTOP
     L = Level()
     L.grid, L.W, L.goal_col, L.goal_row = g, W, goal, h
-    L.theme = int(rng.integers(len(A.THEMES)))
-    L.enemies, L.motes = enemies, motes
+    L.theme = theme
+    L.enemies, L.motes, L.hearts = enemies, motes, hearts
     return L
 
 
 class Enemy:
     __slots__ = ("kind", "x", "y", "vx", "vy", "hp", "t", "active", "dead", "flash", "base_y", "home_x", "w", "h")
 
+    SIZE = {THORNLING: (16, 14), WISP: (16, 16), BAT: (16, 12), HOPPER: (16, 14), JELLY: (16, 16), SPITTER: (16, 16),
+            SEED: (8, 8), CRAB: (16, 12), SHARD: (10, 18), BOSS: (48, 42)}
+
     def __init__(self, kind, x, y):
         self.kind, self.x, self.y = kind, float(x), float(y)
-        self.vx = {THORNLING: -0.9, WISP: 0.0, BAT: -1.6}[kind]
+        self.vx = {THORNLING: -0.9, BAT: -1.6, CRAB: -1.9}.get(kind, 0.0)
         self.vy, self.t, self.active, self.dead, self.flash = 0.0, 0, False, False, 0
-        self.hp = 2 if kind == THORNLING else 1
+        self.hp = {THORNLING: 2, CRAB: 2, SPITTER: 2, BOSS: BOSS_HP}.get(kind, 1)
         self.base_y, self.home_x = float(y), float(x)
-        self.w, self.h = {THORNLING: (16, 14), WISP: (16, 16), BAT: (16, 12)}[kind]
+        self.w, self.h = self.SIZE[kind]
 
     def hitbox(self):
+        if self.kind == SEED:
+            return self.x + 1, self.y + 1, 6, 6
+        if self.kind == BOSS:
+            return self.x + 6, self.y + 12, self.w - 12, self.h - 13
         return self.x + 3, self.y + 3, self.w - 6, self.h - 5
 
 
@@ -203,9 +264,11 @@ def _overlap(a, b):
 class Game:
     """Full game state. Deterministic given (seed, action sequence)."""
 
-    def __init__(self, seed: int = 0):
+    def __init__(self, seed: int = 0, biome: int | None = None):
+        """biome: where to start (0-7); None = somewhere random. Finishing a level leads to the next biome."""
         self.rng = np.random.default_rng(seed)
-        self.motes_total, self.level_no, self.deaths = 0, 0, 0
+        start = int(self.rng.integers(N_BIOMES))
+        self.motes_total, self.level_no, self.deaths = 0, start if biome is None else biome, 0
         self.frame_no = 0
         self._load_level(new_seed=True)
 
@@ -213,10 +276,14 @@ class Game:
     def _load_level(self, new_seed: bool):
         if new_seed:
             self.level_seed = int(self.rng.integers(2 ** 31))
-        L = generate_level(self.level_seed)
+        L = generate_level(self.level_seed, self.level_no % N_BIOMES)
         self.grid, self.W = L.grid.copy(), L.W
         self.art = A.theme_art(L.theme)
-        t = self.art.tiles[self.grid]                                    # (ROWS, W, 16, 16)
+        self.biome = L.theme
+        self.crumbles = [[int(r), int(c), 0] for r, c in zip(*np.nonzero(self.grid == CRUMBLE))]     # row, column, timer
+        shown = self.grid.copy()
+        shown[shown == CRUMBLE] = EMPTY                                  # drawn separately: they shake and fall
+        t = self.art.tiles[shown]                                        # (ROWS, W, 16, 16)
         self.fg = np.ascontiguousarray(t.transpose(0, 2, 1, 3).reshape(SCREEN_H, self.W * TILE))
         gx, gy = (L.goal_col - 1) * TILE, L.goal_row * TILE - A.GATE_H
         self._blit(self.fg, self.art.gate, gx, gy)
@@ -225,6 +292,7 @@ class Game:
         self.layers = [np.concatenate([lay, lay], axis=1) for lay in (far, mid, near)]
         self.enemies = [Enemy(*e) for e in L.enemies]
         self.motes = [list(m) for m in L.motes]
+        self.hearts = [tuple(m) for m in L.hearts]
         self.puffs = []
         self.px, self.py = 40.0, float(7 * TILE - PH)
         self.vx = self.vy = 0.0
@@ -263,7 +331,7 @@ class Game:
             top = r * TILE
             for c in range(c0, c1 + 1):
                 if self.solid(r, c) or (oneway and 0 <= r < ROWS and 0 <= c < self.W
-                                        and self.grid[r, c] == LEDGE and y + h <= top + 1e-3):
+                                        and self.grid[r, c] in (LEDGE, CRUMBLE) and y + h <= top + 1e-3):
                     return float(top - h), True
         else:
             r = int(ny // TILE)
@@ -319,6 +387,7 @@ class Game:
             self.attack_t, self.attack_cd = ATTACK_FRAMES, ATTACK_CD
         self._physics(dx, jump, MAX_VX * (0.5 if self.attack_t and self.on_ground else 1.0))
         self._collect_motes()
+        self._traps()
         target = self.px - 96
         if target > self.cam:
             self.cam = min(target, float(self.W * TILE - SCREEN_W))
@@ -331,7 +400,7 @@ class Game:
             self._die(pit=True)
         elif self.hp <= 0:
             self._die(pit=False)
-        elif self.px + PW / 2 >= self.goal_x:
+        elif self.px + PW / 2 >= self.goal_x and not self.boss():
             self.mode, self.mode_t = "won", WIN_FRAMES
 
     def _physics(self, dx, jump, max_vx):
@@ -373,6 +442,28 @@ class Game:
         self.mode, self.mode_t, self.pit_death = "dying", DIE_FRAMES, pit
         self.vx, self.vy = 0.0, -4.0
 
+    def boss(self):
+        return next((e for e in self.enemies if e.kind == BOSS), None)
+
+    def _traps(self):
+        """Springs throw Lumi up, crumbling platforms fall after she stands on them and come back later."""
+        c, r = int((self.px + PW / 2) // TILE), int((self.py + PH - 1) // TILE)
+        if 0 <= r < ROWS and 0 <= c < self.W and self.grid[r, c] == SPRING and self.py + PH > r * TILE + 7 and self.vy >= 0:
+            self.vy, self.on_ground = -SPRING_V, False
+            self.py = float(r * TILE + 6 - PH)
+        feet = int((self.py + PH + 1) // TILE)
+        c0, c1 = int(self.px // TILE), int((self.px + PW - 1e-3) // TILE)
+        for k in self.crumbles:
+            if k[2] > 0:
+                k[2] += 1
+                if k[2] == CRUMBLE_T:
+                    self.grid[k[0], k[1]] = EMPTY
+                    self.puffs.append([k[1] * TILE, k[0] * TILE - 4, 0])
+                elif k[2] >= CRUMBLE_BACK:
+                    self.grid[k[0], k[1]], k[2] = CRUMBLE, 0
+            elif self.on_ground and k[0] == feet and c0 <= k[1] <= c1:
+                k[2] = 1
+
     def _collect_motes(self):
         box = (self.px, self.py, PW, PH)
         for m in self.motes:
@@ -380,6 +471,10 @@ class Game:
                 m[0] = None
                 self.motes_total = min(self.motes_total + 1, 999)
         self.motes = [m for m in self.motes if m[0] is not None]
+        for x, y in list(self.hearts):
+            if _overlap(box, (x, y, 9, 8)):
+                self.hearts.remove((x, y))
+                self.hp = min(self.hp + 1, MAX_HP)
 
     def _slash_box(self):
         if not (ATTACK_FRAMES - 4 <= self.attack_t <= ATTACK_FRAMES - 1):
@@ -390,7 +485,7 @@ class Game:
 
     def _update_enemies(self):
         slash = self._slash_box()
-        me = (self.px, self.py, PW, PH)
+        me, born = (self.px, self.py, PW, PH), []
         for e in self.enemies:
             if not e.active:
                 if e.x < self.cam + SCREEN_W + 24:
@@ -414,26 +509,97 @@ class Game:
                 if abs(d) < 120:
                     e.x += math.copysign(min(0.7, abs(d)), d)
                 e.y = e.base_y + 5.0 * math.sin(e.t * 0.25)
-            else:
+            elif e.kind == BAT:
                 e.x += e.vx
                 e.y = e.base_y + 10.0 * math.sin(e.t * 0.3)
                 if abs(e.x - e.home_x) > 96:
                     e.vx = -e.vx
-            if e.y > SCREEN_H or e.x < self.cam - 48:
+            else:
+                self._update_special(e, born)
+            if e.dead or e.y > SCREEN_H or (e.x < self.cam - 48 and e.kind != BOSS):
                 e.dead = True
                 continue
             hb = e.hitbox()
             if slash is not None and e.flash == 0 and _overlap(slash, hb):
                 e.hp -= 1
                 e.flash = 3
-                e.x += 4 * self.facing
+                if e.kind != BOSS:
+                    e.x += 4 * self.facing
                 if e.hp <= 0:
                     e.dead = True
+                    if e.kind == BOSS:
+                        self.puffs += [[e.x + 16 * k, e.y + 12 * (k % 2) + 8, -2 * k] for k in range(3)]
                     self.puffs.append([e.x, e.y + e.h / 2 - 8, 0])
                     continue
             if self.invuln == 0 and self.mode == "play" and _overlap(me, hb):
                 self._damage(e.x + e.w / 2)
-        self.enemies = [e for e in self.enemies if not e.dead]
+        self.enemies = [e for e in self.enemies if not e.dead] + born
+
+    def _fall(self, e, g=G_FALL):
+        e.vy = min(e.vy + g, MAX_FALL)
+        e.y, hit = self._move_y(e.x, e.y, e.w, e.h, e.vy, oneway=False)
+        landed = hit and e.vy > 0
+        if hit:
+            e.vy = 0.0
+        return landed
+
+    def _update_special(self, e, born):
+        d = (self.px + PW / 2) - (e.x + e.w / 2)                          # > 0: Lumi is to the right
+        if e.kind == HOPPER:                                              # sits, then jumps towards Lumi
+            e.x, hit = self._move_x(e.x, e.y, e.w, e.h, e.vx)
+            if hit:
+                e.vx = -e.vx
+            if self._fall(e):
+                e.vx = 0.0
+                if e.t % 30 == 0:
+                    e.vy, e.vx = -7.5, math.copysign(1.5, d)
+                    e.y -= 1
+        elif e.kind == CRAB:                                              # runs, stops, turns at edges
+            if e.t % 70 < 48:
+                e.x, hit = self._move_x(e.x, e.y, e.w, e.h, e.vx)
+                front = e.x + (e.w if e.vx > 0 else -1)
+                if hit or not self.solid(int((e.y + e.h + 2) // TILE), int(front // TILE)):
+                    e.vx = -e.vx
+            self._fall(e)
+        elif e.kind == JELLY:                                             # floats up and down
+            e.y = e.base_y - 6 + 26.0 * math.sin(e.t * 0.09)
+            e.x += 0.5 * math.sin(e.t * 0.035)
+        elif e.kind == SPITTER:                                           # spits a seed at Lumi
+            if e.t % 56 == 50 and abs(d) < 150:
+                seed = Enemy(SEED, e.x + 4, e.y + 2)
+                seed.vx, seed.vy, seed.active = math.copysign(1.9, d), -2.2, True
+                born.append(seed)
+        elif e.kind == SEED:
+            e.vy += 0.16
+            e.x += e.vx
+            e.y += e.vy
+            if e.t > 90 or self.solid(int((e.y + 4) // TILE), int((e.x + 4) // TILE)):
+                e.dead = True
+                self.puffs.append([e.x - 4, e.y - 4, 2])
+        elif e.kind == SHARD:                                             # falls when Lumi walks under it
+            if e.vy == 0 and abs(d) < 24 and self.py > e.y:
+                e.vy = 0.3
+            if e.vy > 0:
+                e.vy = min(e.vy + 0.7, MAX_FALL)
+                e.y += e.vy
+                if self.solid(int((e.y + e.h) // TILE), int((e.x + e.w / 2) // TILE)):
+                    e.dead = True
+                    self.puffs.append([e.x - 3, e.y + 4, 0])
+        elif e.kind == BOSS:                                              # hops at Lumi, rests, then spits two seeds
+            if abs(d) > 220:
+                return
+            landed = self._fall(e, 0.7)
+            e.x = min(max(e.x + e.vx, 25.0 * TILE), (self.W - 13.0) * TILE)
+            if landed:
+                e.vx, phase = 0.0, e.t % 110
+                if phase == 40:
+                    e.vy, e.vx = -8.2, math.copysign(min(2.4, abs(d) / 20), d)
+                    e.y -= 1
+                elif phase == 90:
+                    for k in (0, 1):
+                        seed = Enemy(SEED, e.x + 20, e.y + 8)
+                        seed.vx, seed.vy, seed.active = math.copysign(1.2 + 0.8 * k, d), -3.4 + 0.5 * k, True
+                        born.append(seed)
 
     def _update_puffs(self):
         for p in self.puffs:
@@ -482,6 +648,13 @@ class Game:
             np.copyto(f, v, where=v != TP)
         v = self.fg[:, cam:cam + SCREEN_W]
         np.copyto(f, v, where=v != TP)
+        for r, c, t in self.crumbles:
+            x = c * TILE - cam
+            if -TILE < x < SCREEN_W and t < CRUMBLE_T:
+                self._blit(f, art.tiles[CRUMBLE], x + ((t // 2) % 2 if t else 0), r * TILE)
+        for x, y in self.hearts:
+            if cam - 9 < x < cam + SCREEN_W:
+                self._blit(f, art.heart, x - cam, y + (1 if (self.frame_no // 8) % 2 else 0))
         mf = art.mote[(self.frame_no // 3) % 4]
         for mx, my in self.motes:
             if cam - 8 < mx < cam + SCREEN_W:
@@ -494,11 +667,25 @@ class Game:
                 spr = spr if e.vx < 0 else spr[:, ::-1]
             elif e.kind == WISP:
                 spr = art.wisp[(e.t // 3) % 2]
-            else:
+            elif e.kind == BAT:
                 spr = art.bat[(e.t // 3) % 2]
+            elif e.kind == HOPPER:
+                spr = art.frog[0 if e.vy == 0 else 1]
+            elif e.kind == JELLY:
+                spr = art.jelly[(e.t // 8) % 2]
+            elif e.kind == SPITTER:
+                spr = art.plant[1 if e.t % 56 > 42 else 0]
+            elif e.kind == SEED:
+                spr = art.seed if (e.t // 3) % 2 else art.seed[:, ::-1]
+            elif e.kind == CRAB:
+                spr = art.crab[(e.t // 4) % 2 if e.t % 70 < 48 else 0]
+            elif e.kind == SHARD:
+                spr = art.shard
+            else:
+                spr = art.boss[0 if e.vy != 0 or (e.t // 10) % 2 else 1]
             if e.flash:
                 spr = art.flash(spr)
-            self._blit(f, spr, int(e.x) - cam, int(e.y))
+            self._blit(f, spr, int(e.x) - cam, int(e.y) - (2 if e.kind == BOSS else 0))
         if not (self.mode == "dying" and self.pit_death):
             if not (self.mode == "won" and self.px + PW / 2 > self.goal_x + 10):
                 self._blit(f, self._hero_sprite(), int(self.px) - SPR_DX - cam, int(self.py) - SPR_DY)
@@ -508,12 +695,17 @@ class Game:
             sx = int(self.px) + PW if self.facing > 0 else int(self.px) - sw
             self._blit(f, sl, sx - cam, int(self.py) - SPR_DY)
         for x, y, t in self.puffs:
-            self._blit(f, art.puff[min(t // 2, 2)], int(x) - cam, int(y))
+            if t >= 0:
+                self._blit(f, art.puff[min(t // 2, 2)], int(x) - cam, int(y))
         for i in range(MAX_HP):                                          # HUD
             self._blit(f, art.heart if i < self.hp else art.heart_empty, 4 + i * 11, 4)
         self._blit(f, art.mote[1], SCREEN_W - 26, 3)
         n = self.motes_total
         self._text(f, [n // 100, (n // 10) % 10, n % 10], SCREEN_W - 16, 5)
+        b = self.boss()
+        if b is not None and b.active and abs(self.px - b.x) < 240:       # the queen's life
+            for i in range(BOSS_HP):
+                self._blit(f, art.pip if i < b.hp else art.pip_empty, SCREEN_W // 2 - 3 * BOSS_HP + i * 6, 6)
         fade = 0
         if self.mode == "fadein":
             fade = 16 * self.mode_t // FADE_FRAMES
@@ -560,6 +752,20 @@ class ScriptedPlayer:
             return self.cur
         if self.mode == "idle":
             return encode_action(0, rng.random() < 0.05, rng.random() < 0.08)
+        b = g.boss()
+        if b is not None and b.active and abs(b.x + 24 - g.px) < 110 and g.mode == "play":     # fight her: come close, slash, jump away
+            c = b.x + 24 - (g.px + PW / 2)                                # > 0: she is to the right
+            side, gap = (1 if c > 0 else -1), abs(c) - 18 - PW / 2       # distance to her body
+            if self.hold > 0:
+                self.hold -= 1
+            incoming = b.vy != 0 and gap < 40                           # she is in the air: get away
+            seeds = any(e.kind == SEED and abs(e.x - g.px) < 34 for e in g.enemies)
+            if g.on_ground and self.hold == 0 and ((seeds and rng.random() < 0.5) or rng.random() < 0.02):
+                self.hold = int(rng.integers(6, 13))
+            go = -side if incoming or gap < 6 else (side if gap > 15 else (0 if g.facing == side else side))
+            if rng.random() < 0.06 * (1.6 - self.skill):
+                go = int(rng.integers(-1, 2))
+            return encode_action(go, self.hold > 0, g.facing == side and gap < 22 and rng.random() < 0.9)
         d = -1 if self.mode == "left" else (0 if self.mode == "fight" and rng.random() < 0.5 else 1)
         atk = self._enemy_ahead(g, 40) and rng.random() < 0.5 + 0.4 * self.skill
         atk = atk or rng.random() < (0.25 if self.mode == "fight" else 0.03)
