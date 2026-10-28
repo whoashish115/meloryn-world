@@ -7,3 +7,9 @@ runs/
 samples/
 eval/
 .env
+release/
+wandb/
+itch/build/
+.gradio/
+node_modules/
+itch/meloryn-dream.zip
