@@ -23,20 +23,27 @@ class DiTConfig:
     zc: int = 8
     lat_h: int = 36          # latent grid of a 144x256 frame (4x downsampled by the VAE)
     lat_w: int = 64
-    patch: int = 2           # -> 18 x 32 = 576 tokens per frame
+    patch: int = 4           # -> 9 x 16 = 144 tokens per frame, one per 16x16 game tile
     dim: int = 768
     depth: int = 12
     heads: int = 12
     mlp_ratio: float = 4.0
     T: int = 16              # frames per training window (context = T - 1)
     n_actions: int = 12      # index n_actions is the "null" action (for dropout / CFG)
+    pos_ref: int = 0         # patch size whose grid the position codes use (0 = own); set when grown from coarser tokens
+    qk: str = "rms"          # query/key norm: "ln" is one GPU operation instead of five (browser game)
 
 
 DIT_CONFIGS = {
-    "base": DiTConfig(),                                        # ~180M params, the main model
+    "base": DiTConfig(),                                        # ~180M params, the main model; 20 fps on an RTX 3050
+    "base32": DiTConfig(T=32),                                  # the same weights with twice the memory (1.6 s)
+    "sharp": DiTConfig(patch=2, pos_ref=4, T=32),                                # same 180M with 4x more tokens: 4x the compute, 7 fps on an RTX 3050
     "large": DiTConfig(dim=1024, depth=16, heads=16),            # ~420M
-    "small": DiTConfig(dim=512, depth=8, heads=8, T=12),         # ~55M, pilot / ablations
-    "tiny": DiTConfig(dim=64, depth=2, heads=4, T=6),            # local smoke tests
+    "pilot4": DiTConfig(dim=512, depth=8, heads=8),              # pilots: base vs sharp at a third of the size
+    "pilot2": DiTConfig(dim=512, depth=8, heads=8, patch=2),
+    "small": DiTConfig(dim=512, depth=8, heads=8, patch=2, T=12),  # ~55M
+    "game": DiTConfig(patch=4, dim=512, depth=4, heads=8, T=8, qk="ln"),  # ~27M; few wide layers: browser GPUs pay per operation
+    "tiny": DiTConfig(dim=64, depth=2, heads=4, patch=2, T=6),   # local smoke tests
 }
 
 
@@ -64,11 +71,11 @@ def apply_rope(x, cos, sin):
 
 
 class Attention(nn.Module):
-    def __init__(self, dim, heads):
+    def __init__(self, dim, heads, qk="rms"):
         super().__init__()
         self.h, self.hd = heads, dim // heads
         self.qkv, self.proj = nn.Linear(dim, 3 * dim), nn.Linear(dim, dim)
-        self.qn, self.kn = RMSNorm(self.hd), RMSNorm(self.hd)
+        self.qn, self.kn = (nn.LayerNorm(self.hd) if qk == "ln" else RMSNorm(self.hd) for _ in range(2))
 
     def forward(self, x, causal=False, rope=None, past_kv=None):
         B, L, D = x.shape
@@ -79,7 +86,12 @@ class Attention(nn.Module):
         kv = (k, v)
         if past_kv is not None:
             k, v = torch.cat([past_kv[0], k], 2), torch.cat([past_kv[1], v], 2)
-        o = F.scaled_dot_product_attention(q, k, v, is_causal=causal and past_kv is None and L > 1)
+        if causal and past_kv is None and L > 16:         # long memory: 12% faster per training step than the fused kernel (measured)
+            later = torch.ones(L, L, dtype=torch.bool, device=x.device).triu(1)
+            w = torch.matmul(q, k.transpose(-1, -2)) * self.hd ** -0.5
+            o = torch.matmul(w.float().masked_fill(later, float("-inf")).softmax(-1).to(v.dtype), v)
+        else:
+            o = F.scaled_dot_product_attention(q, k, v, is_causal=causal and past_kv is None and L > 1)
         return self.proj(o.transpose(1, 2).reshape(B, L, D)), kv
 
 
@@ -88,10 +100,10 @@ def modulate(x, shift, scale):
 
 
 class STBlock(nn.Module):
-    def __init__(self, dim, heads, mlp_ratio):
+    def __init__(self, dim, heads, mlp_ratio, qk="rms"):
         super().__init__()
         self.n1, self.n2, self.n3 = (nn.LayerNorm(dim, elementwise_affine=False, eps=1e-6) for _ in range(3))
-        self.sattn, self.tattn = Attention(dim, heads), Attention(dim, heads)
+        self.sattn, self.tattn = Attention(dim, heads, qk), Attention(dim, heads, qk)
         hid = int(dim * mlp_ratio)
         self.mlp = nn.Sequential(nn.Linear(dim, hid), nn.GELU(approximate="tanh"), nn.Linear(hid, dim))
         self.ada = nn.Sequential(nn.SiLU(), nn.Linear(dim, 9 * dim))
@@ -145,7 +157,7 @@ class WorldModel(nn.Module):
         self.register_buffer("rope_sin", sin, persistent=False)
         self.t_emb = TimestepEmbed(D)
         self.a_emb = nn.Embedding(cfg.n_actions + 1, D)
-        self.blocks = nn.ModuleList(STBlock(D, cfg.heads, cfg.mlp_ratio) for _ in range(cfg.depth))
+        self.blocks = nn.ModuleList(STBlock(D, cfg.heads, cfg.mlp_ratio, cfg.qk) for _ in range(cfg.depth))
         self.final_norm = nn.LayerNorm(D, elementwise_affine=False, eps=1e-6)
         self.final_ada = nn.Sequential(nn.SiLU(), nn.Linear(D, 2 * D))
         self.final = nn.Linear(D, p * p * cfg.zc)
@@ -178,14 +190,15 @@ class WorldModel(nn.Module):
     def _pos(self, nh, nw, device):
         key = (nh, nw, str(device))
         if key not in self._pos_cache:
-            self._pos_cache[key] = sincos_2d(self.cfg.dim, nh, nw, self.nh, self.nw).to(device)
+            q = self.cfg.pos_ref or self.cfg.patch
+            self._pos_cache[key] = sincos_2d(self.cfg.dim, nh, nw, self.cfg.lat_h // q, self.cfg.lat_w // q).to(device)
         return self._pos_cache[key]
 
     def _embed(self, x, t, a):
         B, T, C, H, W = x.shape
         h = self.patch(x.reshape(B * T, C, H, W))                # (B*T, D, nh, nw)
         nh, nw = h.shape[-2:]
-        h = h.flatten(2).transpose(1, 2) + self._pos(nh, nw, h.device)
+        h = h.flatten(2).transpose(1, 2) + self._pos(nh, nw, h.device).to(self.patch.weight.dtype)
         c = self.t_emb(t.reshape(-1)).view(B, T, -1) + self.a_emb(a)
         return h.view(B, T, nh * nw, -1), c, (nh, nw)
 
@@ -198,6 +211,9 @@ class WorldModel(nn.Module):
         return o.reshape(B, T, C, nh * p, nw * p)
 
     def _rope(self, start, length):
+        if start + length > self.rope_cos.shape[0]:          # long streams: grow the table
+            cos, sin = rope_tables(2 * (start + length), self.cfg.dim // self.cfg.heads)
+            self.rope_cos, self.rope_sin = cos.to(self.rope_cos.device), sin.to(self.rope_sin.device)
         return self.rope_cos[start:start + length], self.rope_sin[start:start + length]
 
     def forward(self, x, t, a):
@@ -223,14 +239,18 @@ class WorldModel(nn.Module):
         return kvs
 
     @torch.no_grad()
-    def step(self, x, t, a, kvs):
+    def step(self, x, t, a, kvs, pos=None, return_kv=False):
         """Predict velocity for ONE new frame x (B,1,C,H,W) that follows the cached context."""
         h, c, grid = self._embed(x, t, a)
-        pos = kvs[0][0].shape[2] if kvs else 0
+        if pos is None:
+            pos = kvs[0][0].shape[2] if kvs else 0
+        new = []
         rope = self._rope(pos, 1)
         for blk, kv in zip(self.blocks, kvs if kvs else [None] * len(self.blocks)):
-            h, _ = blk(h, c, rope, past_kv=kv)
-        return self._out(h, c, grid)
+            h, nkv = blk(h, c, rope, past_kv=kv)
+            new.append(nkv)
+        v = self._out(h, c, grid)
+        return (v, new) if return_kv else v
 
 
 def dit_to_ckpt_cfg(cfg: DiTConfig) -> dict:
