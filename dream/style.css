@@ -4,7 +4,9 @@
 :root { --ink: #281c3e; --white: #fff; --indigo: #5654c4; --lav: #e4dcfb; --pink: #faacd8; --rose: #d67ab6; --glow: #fad6ec; --backdrop: #3d3a8c; }
 :root[data-time="night"] { --lav: #2a2468; --glow: #8e5cac; --backdrop: #14123f; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--backdrop); color: var(--ink); font-family: Nunito, "Segoe UI", sans-serif; transition: background 600ms; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: Nunito, "Segoe UI", sans-serif;
+  /* a soft light-grey diamond texture around the game, drawn here (no image file) */
+  background: #ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23e0e0e0' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23f6f6f6'/%3E%3C/svg%3E") repeat; }
 body { display: flex; justify-content: center; align-items: center; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
