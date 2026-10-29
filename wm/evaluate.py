@@ -200,7 +200,7 @@ def things(clips):
 
 
 @torch.no_grad()
-def long_test(model, vae, device, dtype, n=4, frames=160, steps=2):
+def long_test(model, vae, device, dtype, n=4, frames=160, steps=2, ctx_t=0.04):
     """Free-running play (8 s, the model only sees its own frames): do errors pile up?
 
     long_lumi   share of the last 60 frames with Lumi clearly on screen (long_lumi_real: the same for the real game
@@ -238,7 +238,7 @@ def long_test(model, vae, device, dtype, n=4, frames=160, steps=2):
     fr, ca, keys = torch.from_numpy(np.stack(ctx)).to(device), torch.tensor(ca, device=device), torch.tensor(keys, device=device)
     out, ok = [], {}
     with autocast(device, dtype):
-        s = StreamSampler(model, steps=steps)
+        s = StreamSampler(model, steps=steps, ctx_t=ctx_t)
         s.reset(vae.encode_norm(fr).float(), ca)
         for k in range(frames):
             idx = vae.decode_norm(s.next(keys[:, k]))
@@ -325,9 +325,9 @@ def main():
 
     report["control_ratio"] = control_test(model, vae, device, dtype)
     report.update(event_test(model, vae, device, dtype))
-    for s in (1, 2, 4):                                       # 20 s of free play
-        for k, v in long_test(model, vae, device, dtype, n=8, frames=400, steps=s).items():
-            report[f"{k}@{s}steps"] = v
+    for s, h in ((1, 0.04), (2, 0.04), (4, 0.04), (2, 0.1), (4, 0.1)):     # 20 s of free play; h: how uncertain its own past frames are
+        for k, v in long_test(model, vae, device, dtype, n=8, frames=400, steps=s, ctx_t=h).items():
+            report[f"{k}@{s}steps" + ("" if h == 0.04 else f"_h{h}")] = v
     for s in (1, 2, 4):                                       # how few steps still look right decides the play speed
         for k, v in hero_test(model, vae, device, dtype, steps=s).items():
             report[k if k == "hero_tokenizer_ceiling" else f"{k}@{s}steps"] = v
