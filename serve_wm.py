@@ -32,12 +32,12 @@ IDLE_S = 180                        # stop dreaming (and free the GPU) after thi
 
 
 class Player:
-    def __init__(self, steps=4, device=None, **weights):
+    def __init__(self, steps=4, device=None, ctx_t=0.04, **weights):
         dev = device or dev_default()
         amp_setup(dev)
         vae, model = load_play(dev, **weights)
         self.params, self.T = sum(p.numel() for p in model.parameters()), model.cfg.T
-        self.s = FastStream(model, vae, steps=steps)
+        self.s = FastStream(model, vae, steps=steps, ctx_t=ctx_t)
 
     def reset(self, seed):
         """A few real frames of a fresh level: the model needs a little history to begin."""
@@ -151,12 +151,14 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8200)
     ap.add_argument("--device", default=None)
+    ap.add_argument("--ctx", type=float, default=0.04, help="how uncertain the model treats its own past frames (0.1 keeps long play tidier)")
+    ap.add_argument("--key", help="play key (default: WM_PLAY_KEY, or a new random one)")
     a = ap.parse_args()
-    given = os.environ.get("WM_PLAY_KEY")
+    given = a.key or os.environ.get("WM_PLAY_KEY")
     key = given or secrets.token_urlsafe(9)
-    app = make_app(Player(a.steps, a.device, model=a.model, vae=a.vae, repo=a.repo), key)
+    app = make_app(Player(a.steps, a.device, a.ctx, model=a.model, vae=a.vae, repo=a.repo), key)
     host = "localhost" if a.host in ("127.0.0.1", "0.0.0.0") else a.host
-    print(f"Open  http://{host}:{a.port}/#key={'<your WM_PLAY_KEY>' if given else key}", flush=True)
+    print(f"Open  http://{host}:{a.port}/#key={key if a.key or not given else '<your WM_PLAY_KEY>'}", flush=True)
     web.run_app(app, host=a.host, port=a.port, print=None)
 
 
