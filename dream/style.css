@@ -8,6 +8,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-
   /* the same colour as before, with a faint diamond pattern on it (drawn here, no image file) */
   background: var(--backdrop) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23ffffff' fill-opacity='.1'/%3E%3C/svg%3E") repeat; }
 body { display: flex; justify-content: center; align-items: center; }
+/* the girl pinned to the bottom right of the page; the game stays in front of her if the window is small */
+.mascot { position: fixed; right: 1vw; bottom: 0; height: min(70vh, 640px); aspect-ratio: 416 / 1512; background: url(art/girl.png) bottom right / contain no-repeat; pointer-events: none; z-index: 0; }
+#stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
 #stage > * { --px: calc(100cqw / 256); }                 /* one game pixel */
