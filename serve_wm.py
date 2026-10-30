@@ -72,7 +72,7 @@ def make_app(player, key):
     shutil.copytree(os.path.join(HERE, "dream", "media"), static, dirs_exist_ok=True)      # title art and fonts
     for f in ("player.js", "style.css"):
         shutil.copy(os.path.join(HERE, "dream", f), static)
-    html, busy = page(), asyncio.Lock()
+    html, busy, current = page(), asyncio.Lock(), {"sock": None}
 
     async def index(_):
         return web.Response(text=html, content_type="text/html")
@@ -93,9 +93,14 @@ def make_app(player, key):
             given = ""
         if not hmac.compare_digest(given.encode(), key.encode()):
             return await refuse("Wrong or missing key. Open the full link the server printed.")
-        if busy.locked():
-            return await refuse("Someone else is dreaming on this GPU. Try again in a moment.")
+        if current["sock"] is not None and not current["sock"].closed:      # one player per GPU: the newest page takes over
+            try:
+                await current["sock"].send_json({"error": "Opened in another tab or window."})
+            except (ConnectionError, RuntimeError):
+                pass
+            await current["sock"].close()
         async with busy:
+            current["sock"] = sock
             await sock.send_json({"palette": PALETTE.tolist(), "params": player.params, "steps": player.s.steps})
             st = {"a": 0, "on": False, "reset": True, "seen": time.time()}
 

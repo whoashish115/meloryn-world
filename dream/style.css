@@ -4,9 +4,9 @@
 :root { --ink: #281c3e; --white: #fff; --indigo: #5654c4; --lav: #e4dcfb; --pink: #faacd8; --rose: #d67ab6; --glow: #fad6ec; --backdrop: #3d3a8c; }
 :root[data-time="night"] { --lav: #2a2468; --glow: #8e5cac; --backdrop: #14123f; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: Nunito, "Segoe UI", sans-serif;
-  /* a soft light-grey diamond texture around the game, drawn here (no image file) */
-  background: #ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23e0e0e0' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23f6f6f6'/%3E%3C/svg%3E") repeat; }
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: Nunito, "Segoe UI", sans-serif; transition: background-color 600ms;
+  /* the same colour as before, with a faint diamond pattern on it (drawn here, no image file) */
+  background: var(--backdrop) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23ffffff' fill-opacity='.1'/%3E%3C/svg%3E") repeat; }
 body { display: flex; justify-content: center; align-items: center; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
@@ -28,12 +28,15 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-renderin
 [data-time="night"] .ground { background-image: url(art/ground-night.png); }
 @keyframes ground { to { background-position-x: calc(-64 * var(--px)); } }
 .actor, .deco { position: absolute; left: calc(var(--x) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); background: var(--img) 0 0 no-repeat; image-rendering: pixelated; }
-.deco { bottom: calc(31 * var(--px)); background-size: 100% 100%; animation: drift 7s linear infinite; }
+.deco { bottom: calc(31 * var(--px)); background-size: 100% 100%; animation: drift 7s linear var(--delay, 0s) infinite; }
 @keyframes drift { from { transform: translateX(calc((256 - var(--x)) * var(--px))); } to { transform: translateX(calc((-24 - var(--x)) * var(--px))); } }
-.deco:nth-of-type(6) { animation-delay: -2.4s; } .deco:nth-of-type(7) { animation-delay: -4.9s; }
 .actor { background-size: calc(var(--w) * var(--n) * var(--px)) 100%; animation: frames var(--d) steps(var(--n)) infinite; }
 .actor.on { bottom: calc(31 * var(--px)); }
 .actor:not(.on) { top: calc(var(--y) * var(--px)); }
+/* the slime walks with the ground, and Lumi hops over it, the block and the pipe exactly when they reach her */
+.actor.on.walker { animation: frames var(--d) steps(var(--n)) infinite, drift 7s linear var(--delay) infinite; }
+.actor.on.lumi { animation: frames var(--d) steps(var(--n)) infinite, leap 7s linear infinite; }
+@keyframes leap { 0.00% { translate: 0 calc(-0.0 * var(--px)); } 2.86% { translate: 0 calc(0.0 * var(--px)); } 5.14% { translate: 0 calc(-12.2 * var(--px)); } 7.43% { translate: 0 calc(-21.8 * var(--px)); } 9.71% { translate: 0 calc(-28.6 * var(--px)); } 12.00% { translate: 0 calc(-32.6 * var(--px)); } 14.29% { translate: 0 calc(-34.0 * var(--px)); } 16.57% { translate: 0 calc(-32.6 * var(--px)); } 18.86% { translate: 0 calc(-28.6 * var(--px)); } 21.14% { translate: 0 calc(-21.8 * var(--px)); } 23.43% { translate: 0 calc(-12.2 * var(--px)); } 25.71% { translate: 0 calc(0.0 * var(--px)); } 34.29% { translate: 0 calc(0.0 * var(--px)); } 36.57% { translate: 0 calc(-12.2 * var(--px)); } 38.86% { translate: 0 calc(-21.8 * var(--px)); } 41.14% { translate: 0 calc(-28.6 * var(--px)); } 43.43% { translate: 0 calc(-32.6 * var(--px)); } 45.71% { translate: 0 calc(-34.0 * var(--px)); } 48.00% { translate: 0 calc(-32.6 * var(--px)); } 50.29% { translate: 0 calc(-28.6 * var(--px)); } 52.57% { translate: 0 calc(-21.8 * var(--px)); } 54.86% { translate: 0 calc(-12.2 * var(--px)); } 57.14% { translate: 0 calc(0.0 * var(--px)); } 65.00% { translate: 0 calc(0.0 * var(--px)); } 68.00% { translate: 0 calc(-18.7 * var(--px)); } 71.00% { translate: 0 calc(-33.3 * var(--px)); } 74.00% { translate: 0 calc(-43.7 * var(--px)); } 77.00% { translate: 0 calc(-49.9 * var(--px)); } 80.00% { translate: 0 calc(-52.0 * var(--px)); } 83.00% { translate: 0 calc(-49.9 * var(--px)); } 86.00% { translate: 0 calc(-43.7 * var(--px)); } 89.00% { translate: 0 calc(-33.3 * var(--px)); } 92.00% { translate: 0 calc(-18.7 * var(--px)); } 95.00% { translate: 0 calc(0.0 * var(--px)); } 100.00% { translate: 0 calc(-0.0 * var(--px)); } }
 @keyframes frames { to { background-position-x: calc(var(--w) * var(--n) * var(--px) * -1); } }
 .bob1 { animation: frames var(--d) steps(var(--n)) infinite, bob 3.1s ease-in-out infinite; }
 .bob2 { animation: frames var(--d) steps(var(--n)) infinite, bob 4.2s ease-in-out -1s infinite; }
