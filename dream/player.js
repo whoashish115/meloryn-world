@@ -19,7 +19,7 @@ const g2d = $("c").getContext("2d"), img = g2d.createImageData(256, 144);
 /* ---------- size: whole multiples of 256x144, at most 3x unless fullscreen ---------- */
 function fit() {
   const k = Math.min(innerWidth / 256, innerHeight / 144, document.fullscreenElement ? 99 : 3) || 2;
-  $("stage").style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width
+  document.documentElement.style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width (the girl beside the game uses it too)
 }
 addEventListener("resize", fit);
 document.addEventListener("fullscreenchange", fit);
