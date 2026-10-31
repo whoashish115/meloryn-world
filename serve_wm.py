@@ -67,7 +67,7 @@ def page():
     return html
 
 
-def make_app(player, key):
+def make_app(player, key, local=False):
     static = tempfile.mkdtemp(prefix="meloryn_play_")
     shutil.copytree(os.path.join(HERE, "dream", "media"), static, dirs_exist_ok=True)      # title art and fonts
     for f in ("player.js", "style.css"):
@@ -91,7 +91,7 @@ def make_app(player, key):
             given = str(hello.get("key", ""))
         except (TypeError, ValueError, AttributeError, asyncio.TimeoutError):
             given = ""
-        if not hmac.compare_digest(given.encode(), key.encode()):
+        if not local and not hmac.compare_digest(given.encode(), key.encode()):      # only this computer can reach a local server
             return await refuse("Wrong or missing key. Open the full link the server printed.")
         if current["sock"] is not None and not current["sock"].closed:      # one player per GPU: the newest page takes over
             try:
@@ -161,7 +161,7 @@ def main():
     a = ap.parse_args()
     given = a.key or os.environ.get("WM_PLAY_KEY")
     key = given or secrets.token_urlsafe(9)
-    app = make_app(Player(a.steps, a.device, a.ctx, model=a.model, vae=a.vae, repo=a.repo), key)
+    app = make_app(Player(a.steps, a.device, a.ctx, model=a.model, vae=a.vae, repo=a.repo), key, local=a.host in ("127.0.0.1", "localhost"))
     host = "localhost" if a.host in ("127.0.0.1", "0.0.0.0") else a.host
     print(f"Open  http://{host}:{a.port}/#key={key if a.key or not given else '<your WM_PLAY_KEY>'}", flush=True)
     web.run_app(app, host=a.host, port=a.port, print=None)
