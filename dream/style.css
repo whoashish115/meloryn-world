@@ -8,12 +8,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-
   /* the same colour as before, with a faint diamond pattern on it (drawn here, no image file) */
   background: var(--backdrop) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23ffffff' fill-opacity='.1'/%3E%3C/svg%3E") repeat; }
 body { display: flex; justify-content: center; align-items: center; }
-/* the girl stands just right of the game, centred on it from top to bottom and a little lower; on a narrow window she
-   moves left behind the game rather than leaving the screen */
-.mascot { --mh: min(calc(190px * var(--k, 2)), 88vh);
-  position: fixed; height: var(--mh); aspect-ratio: 416 / 1512; top: calc(50% - var(--mh) / 2 + 3vh);
-  left: min(calc(50% + 128px * var(--k, 2) + 0.6vw), calc(100vw - var(--mh) * 416 / 1512 - 0.6vw));
-  background: url(art/girl.png) bottom left / contain no-repeat; pointer-events: none; z-index: 0; }
+/* two girls beside the game, the same gap from it on both sides; they shrink to fit the space next to the game, never behind it.
+   --side: the free width on one side of the game */
+:root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw; }
+.mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; }
+/* right: centred on the game from top to bottom, a little lower; hidden at night */
+.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1512 / 416)));
+  height: var(--mh); aspect-ratio: 416 / 1512; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
+  background-image: url(art/girl.png); }
+:root[data-time="night"] .mascot { display: none; }
+/* left: sitting on the line of the game's bottom edge */
+.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1291 / 952)));
+  aspect-ratio: 952 / 1291; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
+  background-image: url(art/sleepy.png); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
