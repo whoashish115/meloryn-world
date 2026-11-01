@@ -17,6 +17,7 @@ body { display: flex; justify-content: center; align-items: center; }
   height: var(--mh); aspect-ratio: 416 / 1512; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
   background-image: url(art/girl.png); }
 :root[data-time="night"] .mascot { display: none; }
+:root:not([data-time="night"]) .sleepy { display: none; }          /* by day only the right girl, at night only the sleepy one */
 /* left: sitting on the line of the game's bottom edge */
 .sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1291 / 952)));
   aspect-ratio: 952 / 1291; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
