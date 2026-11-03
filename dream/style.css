@@ -13,14 +13,14 @@ body { display: flex; justify-content: center; align-items: center; }
 :root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw; }
 .mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; }
 /* right: centred on the game from top to bottom, a little lower; hidden at night */
-.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1512 / 416)));
-  height: var(--mh); aspect-ratio: 416 / 1512; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
+.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1514 / 409)));
+  height: var(--mh); aspect-ratio: 409 / 1514; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
   background-image: url(art/girl.png); }
 :root[data-time="night"] .mascot { display: none; }
 :root:not([data-time="night"]) .sleepy { display: none; }          /* by day only the right girl, at night only the sleepy one */
 /* left: sitting on the line of the game's bottom edge */
-.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1291 / 952)));
-  aspect-ratio: 952 / 1291; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
+.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1292 / 956)));
+  aspect-ratio: 956 / 1292; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
   background-image: url(art/sleepy.png); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
