@@ -1,8 +1,8 @@
 @font-face { font-family: Pixelify; src: url(fonts/pixelify.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
 
-:root { --ink: #281c3e; --white: #fff; --indigo: #5654c4; --lav: #e4dcfb; --pink: #faacd8; --rose: #d67ab6; --glow: #fad6ec; --backdrop: #3d3a8c; }
-:root[data-time="night"] { --lav: #2a2468; --glow: #8e5cac; --backdrop: #14123f; }
+:root { --ink: #281c3e; --white: #fff; --indigo: #5654c4; --lav: #e4dcfb; --pink: #faacd8; --rose: #d67ab6; --glow: #fad6ec; --backdrop: #523a8e; }
+:root[data-time="night"] { --lav: #2a2468; --glow: #8e5cac; --backdrop: #22133f; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-family: Nunito, "Segoe UI", sans-serif; transition: background-color 600ms;
   /* the same colour as before, with a faint diamond pattern on it (drawn here, no image file) */
