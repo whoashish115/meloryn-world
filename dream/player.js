@@ -61,12 +61,35 @@ async function dreamFrame() {
   const px = new Uint32Array(img.data.buffer);
   for (let i = 0; i < px.length; i++) px[i] = lut[idx.data[i]];
   g2d.putImageData(img, 0, 0);
+  noteFrame(idx.data);
   z.copyWithin(0, frameSize);
   z.set(fresh.data, (n - 1) * frameSize);
   acts.shift();
   acts.push(a);
   frames++;
 }
+
+/* ---------- the page around the game follows the world on screen ---------- */
+// the palette: 36 shared colours, then 27 for each world, so the world shows in which colours a frame uses
+const WORLDS = ["meadow", "night", "forest", "stone", "desert", "snow", "space", "castle"], DARK = new Set(["night", "space", "castle"]);
+let worldSeen = -1, worldRun = 0, worldTick = 0;
+function setWorld(w) {
+  const r = document.documentElement;
+  if (r.dataset.world === w) return;
+  r.dataset.world = w;
+  if (DARK.has(w)) r.dataset.dark = ""; else delete r.dataset.dark;
+}
+function noteFrame(ix) {
+  if (++worldTick % 6) return;
+  const c = new Uint32Array(8);
+  for (let i = 0; i < ix.length; i += 11) { const v = ix[i] - 36; if (v >= 0 && v < 216) c[(v / 27) | 0]++; }
+  let b = 0;
+  for (let k = 1; k < 8; k++) if (c[k] > c[b]) b = k;
+  worldRun = b === worldSeen ? worldRun + 1 : 1;
+  worldSeen = b;
+  if (worldRun >= 3) setWorld(WORLDS[b]);                // the same world three times in a row: one odd frame changes nothing
+}
+const titleWorld = () => { worldSeen = -1; setWorld(document.documentElement.dataset.time === "night" ? "night" : "meadow"); };
 
 /* ---------- the dream, on a server GPU ---------- */
 let sock = null, lastSent = "", lastFrame = 0;
@@ -79,6 +102,7 @@ async function draw(buf) {
   const px = new Uint32Array(img.data.buffer), now = performance.now();
   for (let i = 0; i < px.length; i++) px[i] = lut[raw[i]];
   g2d.putImageData(img, 0, 0);
+  noteFrame(raw);
   frames++;
   if (lastFrame) fps = fps ? 0.9 * fps + 100 / (now - lastFrame) : 1000 / (now - lastFrame);
   lastFrame = now;
@@ -93,7 +117,7 @@ function connect() {
     sock.onmessage = (e) => {
       if (typeof e.data !== "string") return draw(e.data);
       const m = JSON.parse(e.data);
-      if (m.error) { go(false); playing = false; show("title", true); document.body.classList.remove("playing"); $("menu").hidden = true; $("loader").hidden = false; $("msg").textContent = m.error; return bad(new Error(m.error)); }
+      if (m.error) { go(false); playing = false; show("title", true); document.body.classList.remove("playing"); titleWorld(); $("menu").hidden = true; $("loader").hidden = false; $("msg").textContent = m.error; return bad(new Error(m.error)); }
       setPalette(m.palette);
       meta = { params: m.params, trained: true };
       ok();
@@ -197,14 +221,16 @@ $("go").onclick = () => fadeTo(() => { restart(); show("title", false); playing 
 $("resume").onclick = closeTop;
 $("again").onclick = () => { restart(); closeTop(); };
 $("pausebtn").onclick = pause;
-$("home").onclick = () => fadeTo(() => { go(false); playing = false; show("pause", false); show("title", true); document.body.classList.remove("playing"); });
+$("home").onclick = () => fadeTo(() => { go(false); playing = false; show("pause", false); show("title", true); document.body.classList.remove("playing"); titleWorld(); });
 for (const b of document.querySelectorAll("[data-open]")) b.onclick = () => show(b.dataset.open, true);
 for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => show(b.closest(".screen").id, false);
 $("time").onclick = () => {
   const night = document.documentElement.dataset.time !== "night";
   document.documentElement.dataset.time = night ? "night" : "day";
   $("time").textContent = night ? "Day" : "Night";
+  if (!playing) titleWorld();
 };
+titleWorld();
 document.querySelector(".logo").innerHTML = [..."Meloryn"]
   .map((ch, i) => `<span aria-hidden="true" style="animation-delay:${i * 0.11}s">${ch}</span>`).join("");
 $("motes").innerHTML = Array.from({ length: 12 }, (_, i) =>
@@ -227,5 +253,5 @@ for (const p of document.querySelectorAll(".pad")) {
 }
 addEventListener("touchstart", () => document.body.classList.add("touch"), { once: true });
 
-window.__dream = { frame: () => dreamFrame(), keys, reset, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
+window.__dream = { frame: () => dreamFrame(), keys, reset, world: () => document.documentElement.dataset.world, noteFrame, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
 load().catch((e) => { console.error(e); $("msg").textContent = `Could not start: ${e.message}`; });
