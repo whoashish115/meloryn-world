@@ -156,14 +156,20 @@ class ClipStream(IterableDataset):
                 step(i, prev[i])
             frames = np.empty((T, SCREEN_H, SCREEN_W), np.uint8)
             acts = np.empty(T, np.int64)
-            masks = []
+            masks, hurt = [], False
             for t in range(T):
                 frames[t] = g.render()
                 acts[t] = prev[i]
                 if self.mask:
                     masks.append(focus_mask(g))
                 prev[i] = p.act(g)
+                hp, mode = g.hp, g.mode
                 step(i, prev[i])
+                hurt = hurt or g.hp < hp or (g.mode == "dying" and mode != "dying")
+            # Lumi getting hurt is in only 5% of clips (a monster slashed: 9%), and the model began to let monsters vanish when
+            # she touches them. So most clips without it are left out: about 12% of the clips used now show it
+            if self.seed is None and not hurt and rng.random() < 0.6:
+                continue
             out = torch.from_numpy(frames), torch.from_numpy(acts)
             yield (*out, torch.from_numpy(np.stack(masks))) if self.mask else out
 
