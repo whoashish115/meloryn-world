@@ -240,14 +240,24 @@ const MAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", " "
 const name = (e) => MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 /* ---------- the keys being pressed, shown under the game ---------- */
 const held = new Map();                                 // key -> its label, in the order pressed
-const LABEL = { ArrowLeft: "\u2190", ArrowRight: "\u2192", ArrowUp: "\u2191", ArrowDown: "\u2193", Space: "Space",
-  left: "\u2190", right: "\u2192", jump: "Jump", attack: "Slash" };
+const LABEL = { ArrowLeft: "@0", ArrowRight: "@180", ArrowUp: "@90", ArrowDown: "@270", Space: "Space",
+  left: "@0", right: "@180", jump: "Jump", attack: "Slash" };          // "@deg": an arrow drawn as a shape, turned by deg
+function arrow(deg) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.style.transform = `rotate(${deg}deg)`;
+  path.setAttribute("d", "M1.5 8 L8 1.8 L8 5.4 L14.5 5.4 L14.5 10.6 L8 10.6 L8 14.2 Z");
+  svg.append(path);
+  return svg;
+}
 function showKeys() {
   const box = $("keys");
   box.replaceChildren();
   [...held.values()].forEach((k, i) => {
     if (i) { const p = document.createElement("span"); p.className = "plus"; p.textContent = "+"; box.append(p); }
-    const b = document.createElement("kbd"); b.textContent = k; box.append(b);
+    const b = document.createElement("kbd");
+    if (k.startsWith("@")) { b.className = "arrow"; b.append(arrow(+k.slice(1))); } else b.textContent = k;
+    box.append(b);
   });
   box.classList.toggle("on", held.size > 0);
 }
