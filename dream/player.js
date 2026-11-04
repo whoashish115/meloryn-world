@@ -72,7 +72,7 @@ async function dreamFrame() {
 /* ---------- the page around the game follows the world on screen ---------- */
 // the palette: 36 shared colours, then 27 for each world, so the world shows in which colours a frame uses
 const WORLDS = ["meadow", "night", "forest", "stone", "desert", "snow", "space", "castle"], DARK = new Set(["night", "space", "castle"]);
-let worldSeen = -1, worldRun = 0, worldTick = 0;
+let worldSeen = -1, worldRun = 0;
 function setWorld(w) {
   const r = document.documentElement;
   if (r.dataset.world === w) return;
@@ -80,14 +80,13 @@ function setWorld(w) {
   if (DARK.has(w)) r.dataset.dark = ""; else delete r.dataset.dark;
 }
 function noteFrame(ix) {
-  if (++worldTick % 6) return;
   const c = new Uint32Array(8);
   for (let i = 0; i < ix.length; i += 11) { const v = ix[i] - 36; if (v >= 0 && v < 216) c[(v / 27) | 0]++; }
   let b = 0;
   for (let k = 1; k < 8; k++) if (c[k] > c[b]) b = k;
   worldRun = b === worldSeen ? worldRun + 1 : 1;
   worldSeen = b;
-  if (worldRun >= 3) setWorld(WORLDS[b]);                // the same world three times in a row: one odd frame changes nothing
+  if (worldRun >= 2) setWorld(WORLDS[b]);                // the same world in two frames in a row: one odd frame changes nothing
 }
 const titleWorld = () => { worldSeen = -1; setWorld(document.documentElement.dataset.time === "night" ? "night" : "meadow"); };
 
