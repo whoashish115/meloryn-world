@@ -209,7 +209,7 @@ function go(on) {
   if (!on) running = false;
   if (REMOTE) { lastFrame = 0; send(); }
 }
-function pause() { keys.clear(); go(false); show("pause", true); $("resume").focus(); }
+function pause() { keys.clear(); releaseAll(); go(false); show("pause", true); $("resume").focus(); }
 function closeTop() {
   const id = opened();
   if (id) show(id, false);
@@ -238,17 +238,34 @@ $("motes").innerHTML = Array.from({ length: 12 }, (_, i) =>
 /* ---------- input ---------- */
 const MAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", " ": "jump", z: "jump", ArrowUp: "jump", w: "jump", x: "attack", j: "attack" };
 const name = (e) => MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+/* ---------- the keys being pressed, shown under the game ---------- */
+const held = new Map();                                 // key -> its label, in the order pressed
+const LABEL = { ArrowLeft: "\u2190", ArrowRight: "\u2192", ArrowUp: "\u2191", ArrowDown: "\u2193", Space: "Space",
+  left: "\u2190", right: "\u2192", jump: "Jump", attack: "Slash" };
+function showKeys() {
+  const box = $("keys");
+  box.replaceChildren();
+  [...held.values()].forEach((k, i) => {
+    if (i) { const p = document.createElement("span"); p.className = "plus"; p.textContent = "+"; box.append(p); }
+    const b = document.createElement("kbd"); b.textContent = k; box.append(b);
+  });
+  box.classList.toggle("on", held.size > 0);
+}
+const press = (id, text) => { if (!held.has(id)) { held.set(id, text); showKeys(); } };
+const release = (id) => { if (held.delete(id)) showKeys(); };
+const releaseAll = () => { held.clear(); showKeys(); };
+
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (opened()) closeTop(); else if (playing) pause(); return; }
   if (!playing || opened()) return;               // menus keep normal keyboard behaviour
-  if (name(e)) { keys.add(name(e)); e.preventDefault(); }
+  if (name(e)) { keys.add(name(e)); press(e.code, LABEL[e.code] || e.key.toUpperCase()); e.preventDefault(); }
   else if (e.key.toLowerCase() === "r") restart();
 });
-addEventListener("keyup", (e) => keys.delete(name(e)));
-addEventListener("blur", () => keys.clear());
+addEventListener("keyup", (e) => { keys.delete(name(e)); release(e.code); });
+addEventListener("blur", () => { keys.clear(); releaseAll(); });
 for (const p of document.querySelectorAll(".pad")) {
-  p.addEventListener("pointerdown", (e) => { keys.add(p.dataset.k); p.setPointerCapture(e.pointerId); });
-  for (const ev of ["pointerup", "pointercancel"]) p.addEventListener(ev, () => keys.delete(p.dataset.k));
+  p.addEventListener("pointerdown", (e) => { keys.add(p.dataset.k); press("pad-" + p.dataset.k, LABEL[p.dataset.k]); p.setPointerCapture(e.pointerId); });
+  for (const ev of ["pointerup", "pointercancel"]) p.addEventListener(ev, () => { keys.delete(p.dataset.k); release("pad-" + p.dataset.k); });
 }
 addEventListener("touchstart", () => document.body.classList.add("touch"), { once: true });
 
