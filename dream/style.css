@@ -30,8 +30,8 @@ body { display: flex; justify-content: center; align-items: center; }
 :root[data-world="space"]  { --backdrop: #0c0b22; }
 :root[data-world="castle"] { --backdrop: #2e0f3d; }
 /* left: sitting on the line of the game's bottom edge */
-.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 139 / 90)));
-  aspect-ratio: 90 / 139; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap)); }
+.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 129 / 95)));
+  aspect-ratio: 95 / 129; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap)); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
