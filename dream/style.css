@@ -14,7 +14,7 @@ body { display: flex; justify-content: center; align-items: center; }
 .mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; image-rendering: pixelated; }   /* pixel art: sharp pixels */
 /* right: centred on the game from top to bottom, a little lower; hidden at night */
 .mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 192 / 53)));
-  height: var(--mh); aspect-ratio: 53 / 192; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap)); }
+  height: var(--mh); aspect-ratio: 48 / 192;   /* a little thinner than the picture (53 / 192), same height */ top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap)); }
   }
 /* in a light world the right girl, in a dark one (night, space, castle) the sleepy one: they fade into each other */
 .mascot, .sleepy { transition: opacity .3s ease; }
