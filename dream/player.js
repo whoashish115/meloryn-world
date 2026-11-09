@@ -21,8 +21,8 @@ function fit() {
   const k = Math.min(innerWidth / 256, innerHeight / 144, document.fullscreenElement ? 99 : 3) || 2;
   document.documentElement.style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width (the girl beside the game uses it too)
 }
-addEventListener("resize", fit);
-document.addEventListener("fullscreenchange", fit);
+addEventListener("resize", () => { fit(); requestAnimationFrame(() => drawGirls?.()); });
+document.addEventListener("fullscreenchange", () => { fit(); requestAnimationFrame(() => drawGirls?.()); });
 fit();
 
 /* ---------- the dream ---------- */
@@ -78,6 +78,52 @@ function setWorld(w) {
   if (r.dataset.world === w) return;
   r.dataset.world = w;
   if (DARK.has(w)) r.dataset.dark = ""; else delete r.dataset.dark;
+  drawGirls();
+}
+
+/* ---------- the two girls beside the game: pixel art, both with the same pixel size on screen ----------
+   The pictures are stored at their true pixel size (one stored pixel = one art pixel). Both are drawn P screen pixels per
+   art pixel; they keep their sizes beside the game and are drawn with hard pixel edges. The purple parts of the clothes
+   take the world's colour. */
+const CLOTHES = { night: [266, .62, 1], forest: [150, .62, 1], stone: [212, .26, 1], desert: [28, .85, 1], snow: [195, .8, 1],
+  space: [240, .04, .42], castle: [312, .7, 1] };                     // hue, saturation, brightness (space: blackish grey)
+const GIRLS = ["mascot", "sleepy"].map((cls) => {
+  const file = cls === "mascot" ? "girl" : "sleepy", load = (f) => { const i = new Image(); i.src = new URL(`art/${f}.png`, import.meta.url); i.decode().then(drawGirls, () => {}); return i; };
+  return { cls, pic: load(file), mask: load(`${file}-accent`), made: new Map() };
+});
+function hslRgb(h, s, l) {
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  return [0, 8, 4].map((n) => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+}
+function pixels(img) {
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  return x.getImageData(0, 0, c.width, c.height);
+}
+function drawGirls() {
+  const world = document.documentElement.dataset.world || "meadow", dpr = devicePixelRatio || 1;
+  for (const g of GIRLS) {
+    const el = document.querySelector("." + g.cls);
+    if (!el || !g.pic.complete || !g.mask.complete || !g.pic.naturalWidth || !el.clientHeight) continue;
+    const w = g.pic.naturalWidth, h = g.pic.naturalHeight, W = Math.round(el.clientWidth * dpr), H = Math.round(el.clientHeight * dpr), key = `${W}x${H}|${world}`;
+    if (el.dataset.drawn === key) continue;
+    if (!g.made.has(key)) {
+      g.base ??= { pic: pixels(g.pic), mask: pixels(g.mask).data };
+      const img = new ImageData(new Uint8ClampedArray(g.base.pic.data), w, h), d = img.data, tone = CLOTHES[world];
+      if (tone) for (let i = 0; i < d.length; i += 4) {
+        if (g.base.mask[i + 3] < 128 || d[i + 3] < 128) continue;
+        const l = (Math.max(d[i], d[i + 1], d[i + 2]) + Math.min(d[i], d[i + 1], d[i + 2])) / 510, c = hslRgb(tone[0], tone[1], l);
+        d[i] = c[0] * tone[2]; d[i + 1] = c[1] * tone[2]; d[i + 2] = c[2] * tone[2];
+      }
+      const small = document.createElement("canvas"); small.width = w; small.height = h; small.getContext("2d").putImageData(img, 0, 0);
+      const big = document.createElement("canvas"), x = big.getContext("2d");
+      big.width = W; big.height = H; x.imageSmoothingEnabled = false; x.drawImage(small, 0, 0, W, H);     // hard pixel edges, no blur
+      g.made.set(key, `url(${big.toDataURL()})`);
+    }
+    el.style.backgroundImage = g.made.get(key);
+    el.style.backgroundSize = `${W / dpr}px ${H / dpr}px`;            // drawn at the screen's own pixels: nothing is resampled
+    el.dataset.drawn = key;
+  }
 }
 function noteFrame(ix) {
   lumiCheck(ix);

@@ -10,6 +10,7 @@ A key is always required (made up at start if you do not set WM_PLAY_KEY), so st
 """
 import argparse
 import asyncio
+import atexit
 import hmac
 import os
 import secrets
@@ -70,6 +71,7 @@ def page():
 
 def make_app(player, key, local=False):
     static = tempfile.mkdtemp(prefix="meloryn_play_")
+    atexit.register(shutil.rmtree, static, True)                  # the copy of the page goes when the server stops
     shutil.copytree(os.path.join(HERE, "dream", "media"), static, dirs_exist_ok=True)      # title art and fonts
     for f in ("player.js", "style.css"):
         shutil.copy(os.path.join(HERE, "dream", f), static)

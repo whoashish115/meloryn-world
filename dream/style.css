@@ -13,33 +13,25 @@ body { display: flex; justify-content: center; align-items: center; }
 :root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw; }
 .mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; image-rendering: pixelated; }   /* pixel art: sharp pixels */
 /* right: centred on the game from top to bottom, a little lower; hidden at night */
-.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1520 / 424)));
-  height: var(--mh); aspect-ratio: 424 / 1520; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
-  background-image: url(art/girl.png); }
+.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 192 / 53)));
+  height: var(--mh); aspect-ratio: 53 / 192; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap)); }
+  }
 /* in a light world the right girl, in a dark one (night, space, castle) the sleepy one: they fade into each other */
 .mascot, .sleepy { transition: opacity .3s ease; }
 .sleepy, :root[data-dark] .mascot { opacity: 0; }
 :root[data-dark] .sleepy { opacity: 1; }
-/* each world gives the page its own colour, and the purple parts of the girls' clothes take the world's colour.
-   Only those parts change (a mask of them, made from the pictures): hair, skin and eyes stay as they are */
-.mascot { --mask: url(art/girl-accent.png); } .sleepy { --mask: url(art/sleepy-accent.png); }
-.mascot::before, .sleepy::before, .mascot::after, .sleepy::after { content: ""; position: absolute; inset: 0; transition: background-color .3s ease, opacity .3s ease;
-  -webkit-mask: var(--mask) center bottom / contain no-repeat; mask: var(--mask) center bottom / contain no-repeat; }
-.mascot::before, .sleepy::before { background-color: var(--accent); mix-blend-mode: color; }      /* colour of the purple parts */
-.mascot::after, .sleepy::after { background-color: var(--shade, #fff); mix-blend-mode: multiply; }  /* white: as light as drawn */
-:root[data-world="meadow"] .mascot::before, :root[data-world="meadow"] .sleepy::before { opacity: 0; }   /* the pictures' own purple */
-:root, :root[data-world="meadow"] { --backdrop: #3d3a8c; --accent: hsl(251 60% 58%); --shade: #fff; }
-:root[data-world="night"]  { --backdrop: #14123f; --accent: hsl(266 62% 60%); --shade: #fff; }      /* purple, like the night sky */
-:root[data-world="forest"] { --backdrop: #1d4a42; --accent: hsl(150 62% 45%); --shade: #fff; }
-:root[data-world="stone"]  { --backdrop: #2c3040; --accent: hsl(212 26% 55%); --shade: #fff; }
-:root[data-world="desert"] { --backdrop: #7c5634; --accent: hsl(28 85% 55%); --shade: #fff; }
-:root[data-world="snow"]   { --backdrop: #3c6390; --accent: hsl(195 80% 58%); --shade: #fff; }
-:root[data-world="space"]  { --backdrop: #0c0b22; --accent: hsl(240 4% 50%); --shade: #6a6a6e; }   /* blackish grey */
-:root[data-world="castle"] { --backdrop: #2e0f3d; --accent: hsl(312 70% 58%); --shade: #fff; }
+/* each world gives the page its own colour (the girls' clothes are recoloured by player.js, in their pixels) */
+:root, :root[data-world="meadow"] { --backdrop: #3d3a8c; }
+:root[data-world="night"]  { --backdrop: #14123f; }
+:root[data-world="forest"] { --backdrop: #1d4a42; }
+:root[data-world="stone"]  { --backdrop: #2c3040; }
+:root[data-world="desert"] { --backdrop: #7c5634; }
+:root[data-world="snow"]   { --backdrop: #3c6390; }
+:root[data-world="space"]  { --backdrop: #0c0b22; }
+:root[data-world="castle"] { --backdrop: #2e0f3d; }
 /* left: sitting on the line of the game's bottom edge */
-.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1311 / 981)));
-  aspect-ratio: 981 / 1311; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
-  background-image: url(art/sleepy.png); }
+.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 139 / 90)));
+  aspect-ratio: 90 / 139; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap)); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
 #stage { position: relative; flex: none; width: calc(256px * var(--k, 2)); height: calc(144px * var(--k, 2)); overflow: hidden; container-type: size; background: var(--ink); touch-action: none; user-select: none; }
