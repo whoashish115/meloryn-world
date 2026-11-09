@@ -80,6 +80,7 @@ function setWorld(w) {
   if (DARK.has(w)) r.dataset.dark = ""; else delete r.dataset.dark;
 }
 function noteFrame(ix) {
+  lumiCheck(ix);
   const c = new Uint32Array(8);
   for (let i = 0; i < ix.length; i += 11) { const v = ix[i] - 36; if (v >= 0 && v < 216) c[(v / 27) | 0]++; }
   let b = 0;
@@ -87,6 +88,26 @@ function noteFrame(ix) {
   worldRun = b === worldSeen ? worldRun + 1 : 1;
   worldSeen = b;
   if (worldRun >= 2) setWorld(WORLDS[b]);                // the same world in two frames in a row: one odd frame changes nothing
+}
+/* ---------- safety net: Lumi lost in the dream ----------
+   In the real game a fall or a lost last heart restarts the level. The model sometimes forgets to: after a fall it can keep
+   showing the level without her. If she has been gone for 60 frames (3 s of game time, longer than any real death and
+   restart), a new dream begins, with a short note */
+let lumiIdx = null, lumiGone = 0;
+function lumiCheck(ix) {
+  if (!lumiIdx || !playing) return;
+  let n = 0;
+  for (let i = 0; i < ix.length; i += 2) n += lumiIdx[ix[i]];
+  lumiGone = n >= 8 ? 0 : lumiGone + 1;
+  if (lumiGone >= 60) { lumiGone = 0; toast("Lumi got lost in the dream \u2014 a new one begins"); restart(); }
+}
+let toastTimer = 0;
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2200);
 }
 const titleWorld = () => { worldSeen = -1; setWorld(document.documentElement.dataset.time === "night" ? "night" : "meadow"); };
 
@@ -118,6 +139,7 @@ function connect() {
       const m = JSON.parse(e.data);
       if (m.error) { go(false); playing = false; show("title", true); document.body.classList.remove("playing"); titleWorld(); $("menu").hidden = true; $("loader").hidden = false; $("msg").textContent = m.error; return bad(new Error(m.error)); }
       setPalette(m.palette);
+      if (m.lumi) { lumiIdx = new Uint8Array(256); for (const c of m.lumi) lumiIdx[c] = 1; }
       meta = { params: m.params, trained: true };
       ok();
     };
@@ -215,7 +237,7 @@ function closeTop() {
   if (id) show(id, false);
   if (playing && !opened()) go(true);
 }
-const restart = () => { reset(); fps = 0; };
+const restart = () => { reset(); fps = 0; lumiGone = 0; };
 $("go").onclick = () => fadeTo(() => { restart(); show("title", false); playing = true; document.body.classList.add("playing"); go(true); });
 $("resume").onclick = closeTop;
 $("again").onclick = () => { restart(); closeTop(); };

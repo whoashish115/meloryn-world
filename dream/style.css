@@ -130,3 +130,5 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #keys kbd.arrow { padding: 0; width: 1.9em; }
 #keys kbd svg { width: 1.05em; height: 1.05em; fill: currentColor; }
 #keys .plus { color: var(--white); opacity: .85; }
+#toast { left: 50%; top: 1.6cqw; translate: -50% 0; opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap; }
+#toast.on { opacity: 1; }

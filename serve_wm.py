@@ -25,6 +25,7 @@ from aiohttp import WSMsgType, web
 from game import Game, ScriptedPlayer, PALETTE, FPS
 from wm.fast import FastStream
 from wm.hub import load_play
+from wm.evaluate import lumi_colors
 from wm.train import amp_setup, dev_default
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,6 +74,7 @@ def make_app(player, key, local=False):
     for f in ("player.js", "style.css"):
         shutil.copy(os.path.join(HERE, "dream", f), static)
     html, busy, current = page(), asyncio.Lock(), {"sock": None}
+    lumi = [int(c) for c in lumi_colors()[0]]                    # colours only Lumi has: the page sees when she is gone
 
     async def index(_):
         return web.Response(text=html, content_type="text/html")
@@ -101,7 +103,7 @@ def make_app(player, key, local=False):
             await current["sock"].close()
         async with busy:
             current["sock"] = sock
-            await sock.send_json({"palette": PALETTE.tolist(), "params": player.params, "steps": player.s.steps})
+            await sock.send_json({"palette": PALETTE.tolist(), "params": player.params, "steps": player.s.steps, "lumi": lumi})
             st = {"a": 0, "on": False, "reset": True, "seen": time.time()}
 
             async def listen():
