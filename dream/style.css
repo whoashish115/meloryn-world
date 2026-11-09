@@ -11,10 +11,10 @@ body { display: flex; justify-content: center; align-items: center; }
 /* two girls beside the game, the same gap from it on both sides; they shrink to fit the space next to the game, never behind it.
    --side: the free width on one side of the game */
 :root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw; }
-.mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; }
+.mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; image-rendering: pixelated; }   /* pixel art: sharp pixels */
 /* right: centred on the game from top to bottom, a little lower; hidden at night */
-.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1514 / 409)));
-  height: var(--mh); aspect-ratio: 409 / 1514; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
+.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 1520 / 424)));
+  height: var(--mh); aspect-ratio: 424 / 1520; top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap));
   background-image: url(art/girl.png); }
 /* in a light world the right girl, in a dark one (night, space, castle) the sleepy one: they fade into each other */
 .mascot, .sleepy { transition: opacity .3s ease; }
@@ -37,8 +37,8 @@ body { display: flex; justify-content: center; align-items: center; }
 :root[data-world="space"]  { --backdrop: #0c0b22; --accent: hsl(240 4% 50%); --shade: #6a6a6e; }   /* blackish grey */
 :root[data-world="castle"] { --backdrop: #2e0f3d; --accent: hsl(312 70% 58%); --shade: #fff; }
 /* left: sitting on the line of the game's bottom edge */
-.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1292 / 956)));
-  aspect-ratio: 956 / 1292; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
+.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 1311 / 981)));
+  aspect-ratio: 981 / 1311; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap));
   background-image: url(art/sleepy.png); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
