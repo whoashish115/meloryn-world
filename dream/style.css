@@ -117,10 +117,10 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #keys { position: fixed; left: 50%; top: min(calc(50% + 72px * var(--k, 2) + 5vh), calc(100vh - 64px)); translate: -50% 0; display: flex; align-items: center;
   gap: .55em; font: 600 20px/1 Pixelify, monospace; color: var(--white); opacity: 0; transition: opacity .12s ease; pointer-events: none; z-index: 2; }
 #keys.on { opacity: 1; }
-#keys kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .7em; box-sizing: border-box; font: inherit; color: var(--ink);
-  background: var(--lav); border: 2px solid var(--ink); border-radius: .45em; box-shadow: 0 .22em 0 var(--ink); }
+#keys kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .7em; box-sizing: border-box; font: inherit; color: #281c3e;
+  background: #e4dcfb; border: 2px solid #281c3e;   /* fixed light keys: readable by day and at night */ border-radius: .45em; box-shadow: 0 .22em 0 var(--ink); }
 #keys kbd.arrow { padding: 0; width: 1.9em; }
 #keys kbd svg { width: 1.05em; height: 1.05em; fill: currentColor; }
-#keys .plus { color: var(--white); opacity: .85; }
+#keys .plus { color: #fff; opacity: .9; text-shadow: 0 1px 0 #281c3e; }
 #toast { left: 50%; top: 1.6cqw; translate: -50% 0; opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }
