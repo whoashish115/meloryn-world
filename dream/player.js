@@ -145,7 +145,7 @@ function lumiCheck(ix) {
   let n = 0;
   for (let i = 0; i < ix.length; i += 2) n += lumiIdx[ix[i]];
   lumiGone = n >= 8 ? 0 : lumiGone + 1;
-  if (lumiGone >= 60) { lumiGone = 0; toast("Lumi got lost in the dream \u2014 a new one begins"); restart(); }
+  if (lumiGone >= 60) { lumiGone = 0; toast("Lumi got lost in the dream. A new one begins."); restart(); }
 }
 let toastTimer = 0;
 function toast(text) {
@@ -336,7 +336,8 @@ const releaseAll = () => { held.clear(); showKeys(); };
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (opened()) closeTop(); else if (playing) pause(); return; }
   if (!playing || opened()) return;               // menus keep normal keyboard behaviour
-  if (name(e)) { keys.add(name(e)); press(e.code, LABEL[e.code] || e.key.toUpperCase()); e.preventDefault(); }
+  press(e.code, LABEL[e.code] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));    // every key pressed is shown, R too
+  if (name(e)) { keys.add(name(e)); e.preventDefault(); }
   else if (e.key.toLowerCase() === "r") restart();
 });
 addEventListener("keyup", (e) => { keys.delete(name(e)); release(e.code); });
