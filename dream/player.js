@@ -335,8 +335,13 @@ const releaseAll = () => { held.clear(); showKeys(); };
 
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (opened()) closeTop(); else if (playing) pause(); return; }
-  if (!playing || opened()) return;               // menus keep normal keyboard behaviour
-  press(e.code, LABEL[e.code] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));    // every key pressed is shown, R too
+  if (opened()) return;                           // menus keep normal keyboard behaviour
+  press(e.code, LABEL[e.code] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));    // every key pressed is shown, R too, on the title too
+  if (!playing) {                                 // title screen: Space starts the dream (a focused button keeps its own Space)
+    const focus = document.activeElement, onButton = focus?.tagName === "BUTTON" && focus.id !== "go";
+    if (e.code === "Space" && !e.repeat && !onButton && !$("menu").hidden && $("title").classList.contains("show")) { e.preventDefault(); $("go").click(); }
+    return;
+  }
   if (name(e)) { keys.add(name(e)); e.preventDefault(); }
   else if (e.key.toLowerCase() === "r") restart();
 });
