@@ -125,26 +125,21 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #toast { left: 50%; top: 1.6cqw; translate: -50% 0; opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }
 
-/* ---------- preloader: Lumi's head bobbing inside a clock that fills as the game loads, then everything fades away ---------- */
-#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin;
-  background: inherit; transition: opacity .7s ease, visibility 0s .7s; --p: 0; }
-#preload.done { opacity: 0; visibility: hidden; }
-#preload.done .clock { transform: scale(1.12); }
-#preload .clock { position: relative; width: min(64vmin, 320px); aspect-ratio: 1; container-type: size; transition: transform .7s ease; }
-#preload svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-#preload .track { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 5; }
-#preload .arc { fill: none; stroke: #faacd8; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p) * 100);
-  transition: stroke-dashoffset .45s ease; filter: drop-shadow(0 0 2.5px #faacd8); }
-/* twelve clock marks, each fading in when the loading passes it */
-#preload .ticks i { position: absolute; left: 50%; top: 50%; width: 3.2%; height: 3.2%; margin: -1.6%; background: #faacd8; opacity: .15;
-  transform: rotate(var(--a)) translateY(-38cqw) rotate(calc(-1 * var(--a))); transition: opacity .35s ease, transform .35s ease, background .35s ease; }
-#preload .ticks i.lit { opacity: 1; background: #fff; transform: rotate(var(--a)) translateY(-38cqw) rotate(calc(-1 * var(--a))) scale(1.35); }
-/* the head: pixel art, going up and down; its shadow grows and shrinks with it */
-#preload .head { position: absolute; left: 50%; top: 50%; width: 47%; aspect-ratio: 47 / 44; translate: -50% -58%; image-rendering: pixelated;
-  background: url(art/head.png) center / contain no-repeat; animation: headbob 1.1s ease-in-out infinite; }
-#preload .shadow { position: absolute; left: 50%; top: 73%; width: 30%; height: 5%; translate: -50% 0; border-radius: 50%; background: rgba(0, 0, 0, .28);
+/* ---------- preloader: Lumi's head bobbing while the game loads; then the page opens like a clock hand, in twelve cuts ---------- */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vmin;
+  /* white, with the same diamond pattern as the page (dark lines this time) */
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23281c3e' stroke-opacity='.08' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23281c3e' fill-opacity='.1'/%3E%3C/svg%3E") repeat;
+  --sweep: 0deg;
+  -webkit-mask: conic-gradient(from 0deg, transparent var(--sweep), #000 var(--sweep)); mask: conic-gradient(from 0deg, transparent var(--sweep), #000 var(--sweep)); }
+#preload.done { animation: clockwipe .9s steps(12, end) forwards; }
+@keyframes clockwipe { to { --sweep: 360deg; visibility: hidden; } }
+#preload .bob { position: relative; width: min(24vmin, 120px); aspect-ratio: 47 / 44; }
+#preload .head { position: absolute; inset: 0; image-rendering: pixelated; background: url(art/head.png) center / contain no-repeat;
+  animation: headbob 1.1s ease-in-out infinite; }
+#preload .shadow { position: absolute; left: 50%; bottom: -14%; width: 64%; height: 10%; translate: -50% 0; border-radius: 50%; background: rgba(40, 28, 62, .18);
   animation: headshadow 1.1s ease-in-out infinite; }
-@keyframes headbob { 50% { transform: translateY(-9%); } }
+@keyframes headbob { 50% { transform: translateY(-14%); } }
 @keyframes headshadow { 50% { transform: scale(.72); opacity: .55; } }
-#preload .pct { font: 600 clamp(14px, 2.4vmin, 20px)/1 Pixelify, monospace; color: #fff; letter-spacing: .08em; opacity: .9; }
-@media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } }
+#preload .pct { font: 600 clamp(13px, 2.2vmin, 18px)/1 Pixelify, monospace; color: #281c3e; letter-spacing: .08em; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } #preload.done { animation-duration: .01s; } }

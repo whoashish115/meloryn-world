@@ -33,9 +33,8 @@ function progress(p) {
   p = Math.max(parseFloat(pre.style.getPropertyValue("--p")) || 0, Math.min(1, p));          // never goes back
   pre.style.setProperty("--p", p);
   $("pct").textContent = `${Math.round(p * 100)}%`;
-  for (const t of pre.querySelectorAll(".ticks i")) t.classList.toggle("lit", p >= parseFloat(t.style.getPropertyValue("--at")) - 1e-6);
 }
-function loaded() {                                   // the last bit of the clock, a moment to see it full, then the fade
+function loaded() {                                   // 100%, a short moment, then the page opens like a clock hand
   progress(1);
   setTimeout(() => $("preload")?.classList.add("done"), Math.max(500, 1400 - (performance.now() - shownAt)));
 }
