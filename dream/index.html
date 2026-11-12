@@ -7,6 +7,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="preload" role="status" aria-label="Loading">
+  <div class="clock">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
+    <div class="ticks" aria-hidden="true"><i style="--a:0deg;--at:0.083"></i><i style="--a:30deg;--at:0.167"></i><i style="--a:60deg;--at:0.250"></i><i style="--a:90deg;--at:0.333"></i><i style="--a:120deg;--at:0.417"></i><i style="--a:150deg;--at:0.500"></i><i style="--a:180deg;--at:0.583"></i><i style="--a:210deg;--at:0.667"></i><i style="--a:240deg;--at:0.750"></i><i style="--a:270deg;--at:0.833"></i><i style="--a:300deg;--at:0.917"></i><i style="--a:330deg;--at:1.000"></i></div>
+    <div class="shadow" aria-hidden="true"></div><div class="head" aria-hidden="true"></div>
+  </div>
+  <div class="pct" id="pct">0%</div>
+</div>
 <div class="mascot" aria-hidden="true"></div>
 <div class="sleepy" aria-hidden="true"></div>
 <div id="keys" aria-hidden="true"></div>

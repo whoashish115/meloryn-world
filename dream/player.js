@@ -25,6 +25,28 @@ addEventListener("resize", () => { fit(); requestAnimationFrame(() => drawGirls?
 document.addEventListener("fullscreenchange", () => { fit(); requestAnimationFrame(() => drawGirls?.()); });
 fit();
 
+/* ---------- preloader ---------- */
+const shownAt = performance.now();
+function progress(p) {
+  const pre = $("preload");
+  if (!pre || pre.classList.contains("done")) return;
+  p = Math.max(parseFloat(pre.style.getPropertyValue("--p")) || 0, Math.min(1, p));          // never goes back
+  pre.style.setProperty("--p", p);
+  $("pct").textContent = `${Math.round(p * 100)}%`;
+  for (const t of pre.querySelectorAll(".ticks i")) t.classList.toggle("lit", p >= parseFloat(t.style.getPropertyValue("--at")) - 1e-6);
+}
+function loaded() {                                   // the last bit of the clock, a moment to see it full, then the fade
+  progress(1);
+  setTimeout(() => $("preload")?.classList.add("done"), Math.max(500, 1400 - (performance.now() - shownAt)));
+}
+progress(0.08);
+document.fonts?.ready.then(() => progress(0.3));
+Promise.all([...document.querySelectorAll("#title .layer, #title .deco, #title .actor")].map((el) => {
+  const m = getComputedStyle(el).backgroundImage.match(/url\("?(.*?)"?\)/);
+  if (!m) return null;
+  const i = new Image(); i.src = m[1]; return i.decode().catch(() => {});
+})).then(() => progress(0.55));
+
 /* ---------- the dream ---------- */
 function randn(n) {
   const o = new Float32Array(n);
@@ -217,6 +239,7 @@ async function load() {
   if (REMOTE) {
     $("msg").textContent = "Reaching the dream server…";
     await connect();
+    loaded();
     $("facts").textContent = `${(meta.params / 1e6).toFixed(0)} million parameters, running on the server's graphics card.`;
     $("loader").hidden = true;
     $("menu").hidden = false;
@@ -238,6 +261,7 @@ async function load() {
       got += value.length;
       $("fill").style.width = `${Math.min(100, (100 * got) / total)}%`;
       $("msg").textContent = `Gathering dreams… ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB`;
+      progress(0.55 + 0.4 * got / total);
     }
     files[name] = new Uint8Array(await new Blob(parts).arrayBuffer());
   }
@@ -354,4 +378,4 @@ for (const p of document.querySelectorAll(".pad")) {
 addEventListener("touchstart", () => document.body.classList.add("touch"), { once: true });
 
 window.__dream = { frame: () => dreamFrame(), keys, reset, world: () => document.documentElement.dataset.world, noteFrame, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
-load().catch((e) => { console.error(e); $("msg").textContent = `Could not start: ${e.message}`; });
+load().then(loaded, (e) => { console.error(e); $("msg").textContent = `Could not start: ${e.message}`; loaded(); });
