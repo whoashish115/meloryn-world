@@ -34,9 +34,43 @@ function progress(p) {
   pre.style.setProperty("--p", p);
   $("pct").textContent = `${Math.round(p * 100)}%`;
 }
-function loaded() {                                   // 100%, a short moment, then the page opens like a clock hand
+// the white sheet with the page's diamond pattern, on a canvas
+const sheet = document.createElement("canvas");
+$("preload")?.prepend(sheet);
+function drawSheet() {
+  const dpr = devicePixelRatio || 1, x = sheet.getContext("2d");
+  sheet.width = Math.ceil(innerWidth * dpr); sheet.height = Math.ceil(innerHeight * dpr);
+  const tile = document.createElement("canvas"), t = tile.getContext("2d");
+  tile.width = tile.height = Math.round(8 * dpr);
+  t.scale(dpr, dpr); t.strokeStyle = "rgba(40, 28, 62, .08)"; t.lineWidth = 1;
+  t.beginPath(); t.moveTo(0, 4); t.lineTo(4, 0); t.lineTo(8, 4); t.lineTo(4, 8); t.closePath(); t.stroke();
+  t.fillStyle = "rgba(40, 28, 62, .1)"; t.fillRect(3.5, 3.5, 1, 1);
+  x.fillStyle = "#fff"; x.fillRect(0, 0, sheet.width, sheet.height);
+  x.fillStyle = x.createPattern(tile, "repeat"); x.fillRect(0, 0, sheet.width, sheet.height);
+}
+drawSheet();
+addEventListener("resize", () => { if (!$("preload")?.classList.contains("done")) drawSheet(); });
+// the page opens like a clock hand going round once, smoothly; its edge is square pixels that drop away a little unevenly
+function wipe() {
+  const pre = $("preload"), dpr = devicePixelRatio || 1, x = sheet.getContext("2d"), C = Math.round(7 * dpr), band = 0.45;
+  const cols = Math.ceil(sheet.width / C), rows = Math.ceil(sheet.height / C), cx = sheet.width / 2, cy = sheet.height / 2, cells = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const a = (Math.atan2((i + 0.5) * C - cx, cy - (j + 0.5) * C) + 2 * Math.PI) % (2 * Math.PI);    // clockwise from 12 o'clock
+    cells.push([a + Math.random() * band, i * C, j * C]);
+  }
+  cells.sort((p, q) => p[0] - q[0]);
+  const end = 2 * Math.PI + band, ms = 1150, t0 = performance.now(), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let k = 0;
+  pre.classList.add("done");
+  (function frame(now) {
+    const t = Math.min(1, (now - t0) / ms), sweep = ease(t) * end;
+    while (k < cells.length && cells[k][0] <= sweep) { x.clearRect(cells[k][1], cells[k][2], C, C); k++; }
+    if (t < 1) requestAnimationFrame(frame); else { pre.classList.add("gone"); sheet.remove(); }
+  })(t0);
+}
+function loaded() {                                   // 100%, a short moment, then the page opens
   progress(1);
-  setTimeout(() => $("preload")?.classList.add("done"), Math.max(500, 1400 - (performance.now() - shownAt)));
+  setTimeout(wipe, Math.max(500, 1400 - (performance.now() - shownAt)));
 }
 progress(0.08);
 document.fonts?.ready.then(() => progress(0.3));
@@ -376,5 +410,5 @@ for (const p of document.querySelectorAll(".pad")) {
 }
 addEventListener("touchstart", () => document.body.classList.add("touch"), { once: true });
 
-window.__dream = { frame: () => dreamFrame(), keys, reset, world: () => document.documentElement.dataset.world, noteFrame, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
+window.__dream = { frame: () => dreamFrame(), keys, reset, world: () => document.documentElement.dataset.world, noteFrame, wipe, drawSheet, sheet, stats: () => ({ fps, busyMs, frames, backend, steps: meta?.steps, running }) };
 load().then(loaded, (e) => { console.error(e); $("msg").textContent = `Could not start: ${e.message}`; loaded(); });

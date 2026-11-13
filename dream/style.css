@@ -125,15 +125,13 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #toast { left: 50%; top: 1.6cqw; translate: -50% 0; opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }
 
-/* ---------- preloader: Lumi's head bobbing while the game loads; then the page opens like a clock hand, in one smooth sweep ---------- */
-@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vmin;
-  /* white, with the same diamond pattern as the page (dark lines this time) */
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23281c3e' stroke-opacity='.08' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23281c3e' fill-opacity='.1'/%3E%3C/svg%3E") repeat;
-  --sweep: 0deg;
-  -webkit-mask: conic-gradient(from 0deg, transparent calc(var(--sweep) - 12deg), #000 var(--sweep)); mask: conic-gradient(from 0deg, transparent calc(var(--sweep) - 12deg), #000 var(--sweep)); }
-#preload.done { animation: clockwipe 1.1s cubic-bezier(.65, 0, .35, 1) forwards; }   /* one smooth sweep */
-@keyframes clockwipe { to { --sweep: 372deg; visibility: hidden; } }
+/* ---------- preloader: Lumi's head bobbing while the game loads; then the page opens like a clock hand, in square pixels ----------
+   The white sheet with its pattern is drawn on a canvas (player.js), so the hand's edge can be made of pixels that drop away */
+#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vmin; }
+#preload canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+#preload .bob, #preload .pct { transition: opacity .25s ease, transform .25s ease; }
+#preload.done .bob, #preload.done .pct { opacity: 0; transform: scale(.85); }
+#preload.gone { visibility: hidden; }
 #preload .bob { position: relative; width: min(24vmin, 120px); aspect-ratio: 47 / 44; }
 #preload .head { position: absolute; inset: 0; image-rendering: pixelated; background: url(art/head.png) center / contain no-repeat;
   animation: headbob 1.1s ease-in-out infinite; }
@@ -142,4 +140,4 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 @keyframes headbob { 50% { transform: translateY(-14%); } }
 @keyframes headshadow { 50% { transform: scale(.72); opacity: .55; } }
 #preload .pct { font: 600 clamp(13px, 2.2vmin, 18px)/1 Pixelify, monospace; color: #281c3e; letter-spacing: .08em; opacity: .8; }
-@media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } #preload.done { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } }
