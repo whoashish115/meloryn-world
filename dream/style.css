@@ -10,10 +10,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font-
 body { display: flex; justify-content: center; align-items: center; }
 /* two girls beside the game, the same gap from it on both sides; they shrink to fit the space next to the game, never behind it.
    --side: the free width on one side of the game */
-:root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw; }
+:root { --side: calc((100vw - 256px * var(--k, 2)) / 2); --gap: 2vw;
+  --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 192 / 53)));
+  --sh: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 129 / 95))); }
 .mascot, .sleepy { position: fixed; pointer-events: none; z-index: 0; background: center bottom / contain no-repeat; image-rendering: pixelated; }   /* pixel art: sharp pixels */
 /* right: centred on the game from top to bottom, a little lower; hidden at night */
-.mascot { --mh: max(0px, min(calc(190px * var(--k, 2)), 88vh, calc((var(--side) - var(--gap) - 0.6vw) * 192 / 53)));
+.mascot {
   height: var(--mh); aspect-ratio: 53 / 192;   /* only the height is set: the width follows the picture */ top: calc(50% - var(--mh) / 2 + 3vh); left: calc(50% + 128px * var(--k, 2) + var(--gap)); }
   }
 /* in a light world the right girl, in a dark one (night, space, castle) the sleepy one: they fade into each other */
@@ -30,7 +32,7 @@ body { display: flex; justify-content: center; align-items: center; }
 :root[data-world="space"]  { --backdrop: #0c0b22; }
 :root[data-world="castle"] { --backdrop: #2e0f3d; }
 /* left: sitting on the line of the game's bottom edge */
-.sleepy { height: max(0px, min(calc(105px * var(--k, 2)), 60vh, calc((var(--side) - var(--gap) - 0.6vw) * 129 / 95)));
+.sleepy { height: var(--sh);
   aspect-ratio: 95 / 129; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap)); }
 #stage { z-index: 1; }
 /* player.js sets --k: a whole number of screen pixels per game pixel, so every pixel is the same size */
@@ -141,3 +143,23 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 @keyframes headshadow { 50% { transform: scale(.72); opacity: .55; } }
 #preload .pct { font: 600 clamp(13px, 2.2vmin, 18px)/1 Pixelify, monospace; color: #281c3e; letter-spacing: .08em; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } }
+
+/* ---------- a little chat box about Lumi: top left of the game by day, above the sleepy girl at night ----------
+   Made like the game's own buttons: thick ink border, a hard shadow under it, the name on a pink tag in the pixel font.
+   It stays in its column beside the game; player.js makes its text smaller if it would not fit in the window */
+.chat { position: fixed; z-index: 1; width: calc(min(260px, var(--side) - 16px)); box-sizing: border-box; padding: 15px 12px 10px;
+  font: 400 13px/1.36 Nunito, "Segoe UI", sans-serif; color: #281c3e; background: #fff; pointer-events: none; transition: opacity .3s ease;
+  border: 3px solid #281c3e; border-radius: 10px; box-shadow: 0 5px 0 #281c3e; }
+.chat b { position: absolute; left: 10px; top: 0; translate: 0 -60%; padding: 3px 9px 4px; font: 500 1.05em/1 Pixelify, monospace; letter-spacing: .03em;
+  color: #281c3e; background: #faacd8; border: 2.5px solid #281c3e; border-radius: 7px; box-shadow: 0 3px 0 #281c3e; }   /* the name tag */
+.chat p { margin: 0; opacity: .7; }                                                                     /* the story: a little faded */
+.chat::after { content: ""; position: absolute; width: 12px; height: 12px; background: inherit; border: 3px solid #281c3e; rotate: 45deg; }
+.chat.day { right: calc(50% + 128px * var(--k, 2) + 8px); top: calc((100vh - 144px * var(--k, 2)) / 2 + 12px); }   /* by day the left column is free: room for the full text */
+.chat.day::after { display: none; }
+.chat.night { right: calc(50% + 128px * var(--k, 2) + 8px); bottom: calc((100vh - 144px * var(--k, 2)) / 2 + var(--sh) + 20px);
+  color: #f3eeff; background: #221b4f; border-color: #0d0a22; box-shadow: 0 5px 0 #0d0a22, inset 0 0 0 1.5px rgba(233, 220, 255, .22); }   /* dark for the night */
+.chat.night::after { border-color: #0d0a22; }
+.chat.night::after { left: 26px; bottom: -9px; border-left: 0; border-top: 0; }
+.chat.night b { background: #c9b4ff; }
+.chat.night, :root[data-dark] .chat.day { opacity: 0; }
+:root[data-dark] .chat.night { opacity: 1; }

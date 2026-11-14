@@ -21,9 +21,20 @@ function fit() {
   const k = Math.min(innerWidth / 256, innerHeight / 144, document.fullscreenElement ? 99 : 3) || 2;
   document.documentElement.style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width (the girl beside the game uses it too)
 }
-addEventListener("resize", () => { fit(); requestAnimationFrame(() => drawGirls?.()); });
+// the chat boxes about Lumi must stay inside the window: their text gets smaller until they fit (13 px at most, 8 at least)
+function fitChats() {
+  for (const c of document.querySelectorAll(".chat")) {
+    let size = 13;
+    c.style.fontSize = `${size}px`;
+    const out = () => { const r = c.getBoundingClientRect(); return r.bottom > innerHeight - 6 || r.top < 6; };
+    while (out() && size > 8) { size -= 0.5; c.style.fontSize = `${size}px`; }
+  }
+}
+addEventListener("resize", () => { fit(); requestAnimationFrame(() => { drawGirls?.(); fitChats(); }); });
 document.addEventListener("fullscreenchange", () => { fit(); requestAnimationFrame(() => drawGirls?.()); });
 fit();
+document.fonts?.ready.then(fitChats);
+requestAnimationFrame(fitChats);
 
 /* ---------- preloader ---------- */
 const shownAt = performance.now();
