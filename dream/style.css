@@ -115,9 +115,14 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #warn { position: absolute; left: 0; right: 0; top: 0; z-index: 7; padding: .5cqw; text-align: center; font: 700 max(11px, 1.5cqw)/1.3 Nunito; background: var(--pink); color: var(--ink); border-bottom: .3cqw solid var(--ink); display: none; }
 @media (prefers-reduced-motion: reduce) { .layer, .ground, .actor, .deco, .logo span, #motes i { animation: none !important; } #motes { display: none; } }
 
-/* the keys being pressed, one box each, joined by +, under the game */
-#keys { position: fixed; left: 50%; top: min(calc(50% + 72px * var(--k, 2) + 5vh), calc(100vh - 64px)); translate: -50% 0; display: flex; align-items: center;
-  gap: .55em; font: 600 20px/1 Pixelify, monospace; color: var(--white); opacity: 0; transition: opacity .12s ease; pointer-events: none; z-index: 2; }
+/* under the game, as wide as it: Lumi's story in italics with a little info icon, then the keys being pressed */
+#under { position: fixed; left: 50%; top: calc(50% + 72px * var(--k, 2) + 12px); translate: -50% 0; width: calc(256px * var(--k, 2)); max-width: calc(100vw - 16px);
+  display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; z-index: 2; }
+#under .story { margin: 0; font: italic 400 13.5px/1.5 Nunito, "Segoe UI", sans-serif; color: rgba(243, 238, 255, .8); text-align: center; text-wrap: balance; }
+#under .story svg { width: 1.15em; height: 1.15em; margin-right: .4em; vertical-align: -.22em; fill: currentColor; }
+/* the keys being pressed, one box each, joined by + */
+#keys { display: flex; align-items: center;
+  gap: .55em; font: 600 20px/1 Pixelify, monospace; color: var(--white); opacity: 0; transition: opacity .12s ease; }
 #keys.on { opacity: 1; }
 #keys kbd { display: grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .7em; box-sizing: border-box; font: inherit; color: #281c3e;
   background: #e4dcfb; border: 2px solid #281c3e;   /* fixed light keys: readable by day and at night */ border-radius: .45em; box-shadow: 0 .22em 0 var(--ink); }
@@ -154,9 +159,9 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
   color: #281c3e; background: #faacd8; border: 2.5px solid var(--line); border-radius: 7px; box-shadow: 0 3px 0 var(--line); }   /* the name tag */
 .chat p { margin: 0; opacity: .7; }                                                                     /* the story: a little faded */
 .chat::after { content: ""; position: absolute; width: 12px; height: 12px; background: inherit; border: 3px solid var(--line); rotate: 45deg; }
-.chat.day { left: calc(50% + 128px * var(--k, 2) + 8px); top: 50%; }   /* placed by player.js: right of the girl, or under her if there is no room */
+.chat.day { left: calc(50% + 128px * var(--k, 2) + 8px); top: 50%; }   /* placed by player.js: right of the girl, or above her if there is no room */
 .chat.day.beside::after { left: -9px; top: 22px; border-top: 0; border-right: 0; }      /* the tail points at her */
-.chat.day.below::after { left: var(--tail, 120px); top: -9px; border-right: 0; border-bottom: 0; }   /* under her: the tail points up at her */
+.chat.day.above::after { left: var(--tail, 120px); bottom: -9px; border-left: 0; border-top: 0; }   /* above her: the tail points down at her */
 .chat.night { right: calc(50% + 128px * var(--k, 2) + 8px); bottom: calc((100vh - 144px * var(--k, 2)) / 2 + var(--sh) + 20px);
   color: #f3eeff; background: #221b4f; }   /* dark for the night */
 .chat.night::after { left: 26px; bottom: -9px; border-left: 0; border-top: 0; }
