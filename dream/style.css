@@ -118,7 +118,7 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 /* under the game, as wide as it: Lumi's story in italics with a little info icon, then the keys being pressed */
 #under { position: fixed; left: 50%; top: calc(50% + 72px * var(--k, 2) + 12px); translate: -50% 0; width: calc(256px * var(--k, 2)); max-width: calc(100vw - 16px);
   display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; z-index: 2; }
-#under .story { margin: 0; font: italic 400 13.5px/1.35 Nunito, "Segoe UI", sans-serif; color: rgba(243, 238, 255, .8); text-align: center; text-wrap: balance; }
+#under .story { margin: 0; font: italic 400 13.5px/1.35 Nunito, "Segoe UI", sans-serif; color: rgba(243, 238, 255, .8); text-align: center; }
 #under .story svg { width: 1.15em; height: 1.15em; margin-right: .4em; vertical-align: -.22em; fill: currentColor; }
 /* the keys being pressed, one box each, joined by + */
 #keys { display: flex; align-items: center;
