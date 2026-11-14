@@ -23,11 +23,22 @@ function fit() {
 }
 // the chat boxes about Lumi must stay inside the window: their text gets smaller until they fit (13 px at most, 8 at least)
 function fitChats() {
+  // by day: to the right of the standing girl, at her shoulders; if the window has no room there, just under her
+  const day = document.querySelector(".chat.day"), girl = document.querySelector(".mascot")?.getBoundingClientRect();
+  if (day && girl?.height) {
+    const room = innerWidth - girl.right - 18, beside = room >= 130, w = beside ? Math.min(260, room) : Math.min(260, innerWidth - 16);
+    day.classList.toggle("beside", beside); day.classList.toggle("below", !beside);
+    day.style.width = `${w}px`;
+    day.style.left = `${beside ? girl.right + 10 : Math.max(8, Math.min(girl.left - 20, innerWidth - w - 8))}px`;
+    day.style.top = `${beside ? girl.top + girl.height * 0.12 : girl.bottom + 16}px`;
+    if (!beside) day.style.setProperty("--tail", `${Math.max(80, Math.min(w - 30, (girl.left + girl.right) / 2 - parseFloat(day.style.left) - 6))}px`);   // clear of the name tag
+  }
   for (const c of document.querySelectorAll(".chat")) {
     let size = 13;
     c.style.fontSize = `${size}px`;
     const out = () => { const r = c.getBoundingClientRect(); return r.bottom > innerHeight - 6 || r.top < 6; };
     while (out() && size > 8) { size -= 0.5; c.style.fontSize = `${size}px`; }
+    if (c === day && day.classList.contains("below") && out()) day.style.top = `${innerHeight - day.offsetHeight - 8}px`;     // last resort: lift it
   }
 }
 addEventListener("resize", () => { fit(); requestAnimationFrame(() => { drawGirls?.(); fitChats(); }); });
@@ -190,6 +201,7 @@ function drawGirls() {
     el.style.backgroundSize = `${W / dpr}px ${H / dpr}px`;            // drawn at the screen's own pixels: nothing is resampled
     el.dataset.drawn = key;
   }
+  fitChats();
 }
 function noteFrame(ix) {
   lumiCheck(ix);
