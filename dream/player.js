@@ -28,7 +28,7 @@ function fitChats() {
   const day = document.querySelector(".chat.day"), girl = document.querySelector(".mascot")?.getBoundingClientRect();
   const game = document.getElementById("stage")?.getBoundingClientRect();
   if (day && girl?.height && game) {
-    const room = innerWidth - girl.right - 18, beside = room >= 130, w = beside ? Math.min(260, room) : Math.min(260, innerWidth - 16);
+    const room = innerWidth - girl.right - 18, beside = room >= 130, w = beside ? Math.min(156, room) : Math.min(156, innerWidth - 16);
     const left = beside ? girl.right + 10 : Math.max(8, Math.min(girl.left - 20, innerWidth - w - 8));
     day.classList.toggle("beside", beside); day.classList.toggle("above", !beside);
     day.style.width = `${w}px`;

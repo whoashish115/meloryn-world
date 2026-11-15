@@ -152,7 +152,7 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 /* ---------- a little chat box about Lumi: right of the standing girl by day, above the sleepy girl at night ----------
    Made like the game's own buttons: thick grey border, a hard shadow under it, the name on a pink tag in the pixel font.
    It stays in its column beside the game; player.js makes its text smaller if it would not fit in the window */
-.chat { position: fixed; z-index: 1; width: calc(min(260px, var(--side) - 16px)); box-sizing: border-box; padding: 15px 12px 10px;
+.chat { position: fixed; z-index: 1; width: calc(min(156px, var(--side) - 16px)); box-sizing: border-box; padding: 15px 12px 10px;
   font: 400 13px/1.36 Nunito, "Segoe UI", sans-serif; color: #281c3e; background: #fff; pointer-events: none; transition: opacity .3s ease;
   --line: #8f8b9e; border: 3px solid var(--line); border-radius: 10px; box-shadow: 0 5px 0 var(--line); }   /* the same grey by day and at night */
 .chat b { position: absolute; left: 10px; top: 0; translate: 0 -60%; padding: 3px 9px 4px; font: 500 1.05em/1 Pixelify, monospace; letter-spacing: .03em;
