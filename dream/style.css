@@ -162,9 +162,10 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 .chat.day { left: calc(50% + 128px * var(--k, 2) + 8px); top: 50%; }   /* placed by player.js: right of the girl, or above her if there is no room */
 .chat.day.beside::after { left: -9px; top: 22px; border-top: 0; border-right: 0; }      /* the tail points at her */
 .chat.day.above::after { left: var(--tail, 120px); bottom: -9px; border-left: 0; border-top: 0; }   /* above her: the tail points down at her */
-.chat.night { right: calc(50% + 128px * var(--k, 2) + 8px); bottom: calc((100vh - 144px * var(--k, 2)) / 2 + var(--sh) + 20px);
+/* at night: lined up with the sleepy girl's left edge, the tail at its bottom right pointing down at her */
+.chat.night { left: max(8px, calc(50% - 128px * var(--k, 2) - var(--gap) - var(--sh) * 95 / 129)); bottom: calc((100vh - 144px * var(--k, 2)) / 2 + var(--sh) + 20px);
   color: #f3eeff; background: #221b4f; }   /* dark for the night */
-.chat.night::after { left: 26px; bottom: -9px; border-left: 0; border-top: 0; }
+.chat.night::after { right: 26px; bottom: -9px; border-left: 0; border-top: 0; }
 .chat.night b { background: #c9b4ff; }
 .chat.night, :root[data-dark] .chat.day { opacity: 0; }
 :root[data-dark] .chat.night { opacity: 1; }
