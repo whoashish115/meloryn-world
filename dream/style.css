@@ -31,6 +31,23 @@ body { display: flex; justify-content: center; align-items: center; }
 :root[data-world="snow"]   { --backdrop: #3c6390; }
 :root[data-world="space"]  { --backdrop: #0c0b22; }
 :root[data-world="castle"] { --backdrop: #2e0f3d; }
+/* the pause screen (and the boxes opened from it) take the world's colour while playing; meadow keeps the usual pink.
+   main: the big button, deep: hard shadows, head: the heading, soft: buttons under the mouse */
+:root { --t-main: var(--pink); --t-deep: var(--rose); --t-head: var(--indigo); --t-soft: var(--glow); }
+:root[data-world="night"]  { --t-main: hsl(266 85% 82%); --t-deep: hsl(266 45% 60%); --t-head: hsl(266 55% 45%); --t-soft: hsl(266 85% 92%); }
+:root[data-world="forest"] { --t-main: hsl(150 55% 74%); --t-deep: hsl(150 38% 46%); --t-head: hsl(150 55% 27%); --t-soft: hsl(150 55% 90%); }
+:root[data-world="stone"]  { --t-main: hsl(212 30% 78%); --t-deep: hsl(212 18% 52%); --t-head: hsl(212 30% 34%); --t-soft: hsl(212 30% 91%); }
+:root[data-world="desert"] { --t-main: hsl(28 90% 74%);  --t-deep: hsl(28 55% 50%);  --t-head: hsl(24 65% 34%);  --t-soft: hsl(28 90% 90%); }
+:root[data-world="snow"]   { --t-main: hsl(195 80% 77%); --t-deep: hsl(195 45% 50%); --t-head: hsl(200 60% 33%); --t-soft: hsl(195 80% 91%); }
+:root[data-world="space"]  { --t-main: hsl(240 6% 72%);  --t-deep: hsl(240 5% 42%);  --t-head: hsl(240 8% 24%);  --t-soft: hsl(240 6% 88%); }
+:root[data-world="castle"] { --t-main: hsl(312 70% 78%); --t-deep: hsl(312 42% 50%); --t-head: hsl(312 50% 34%); --t-soft: hsl(312 70% 90%); }
+.playing .panel { background: color-mix(in srgb, var(--backdrop) 72%, transparent); }
+.playing .panel .card { box-shadow: 0 1cqw 0 var(--t-deep); }
+.playing .panel .card h2 { color: var(--t-head); }
+.playing .panel .pbtn { box-shadow: 0 .55cqw 0 var(--t-deep); }
+.playing .panel .pbtn:hover { box-shadow: 0 .3cqw 0 var(--t-deep); background: var(--t-soft); }
+.playing .panel .pbtn:active { box-shadow: none; }
+.playing .panel .pbtn.main { background: var(--t-main); box-shadow: 0 .65cqw 0 var(--ink); }
 /* left: sitting on the line of the game's bottom edge */
 .sleepy { height: var(--sh);
   aspect-ratio: 95 / 129; bottom: calc((100vh - 144px * var(--k, 2)) / 2); right: calc(50% + 128px * var(--k, 2) + var(--gap)); }
@@ -112,9 +129,11 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 /* ---- in the dream ---- */
 .chip { position: absolute; font: 600 max(11px, 1.4cqw)/1 Nunito; color: var(--white); background: rgba(40, 28, 62, .7); border: 0; border-radius: 99px; padding: .6cqw 1.1cqw; opacity: 0; pointer-events: none; transition: opacity 300ms; }
 .playing .chip { opacity: 1; pointer-events: auto; }
-#hud { left: 1.2cqw; bottom: 1.2cqw; pointer-events: none; font-variant-numeric: tabular-nums; } #pausebtn { right: 1.2cqw; top: 1.2cqw; cursor: pointer; font-family: Pixelify; }
+#hud { left: 1.2cqw; bottom: 1.2cqw; pointer-events: none; font-variant-numeric: tabular-nums; } #pausebtn { right: 1.2cqw; bottom: 1.2cqw; cursor: pointer; font-family: Pixelify; }   /* bottom right: the game's score is at the top */
 .pad { position: absolute; bottom: 3cqw; width: 10cqw; height: 10cqw; border-radius: 2.4cqw; background: rgba(255, 255, 255, .24); border: .3cqw solid rgba(40, 28, 62, .5); color: var(--white); display: none; place-items: center; font: 500 max(12px, 1.8cqw)/1 Pixelify; }
 .touch.playing .pad { display: grid; } .touch.playing #hud { bottom: auto; top: 1.2cqw; }
+#pausebtn { padding: .6cqw; display: grid; place-items: center; } #pausebtn svg { width: max(14px, 1.8cqw); height: max(14px, 1.8cqw); fill: currentColor; }   /* a real pause icon, two bars */
+.touch #pausebtn { bottom: 14.5cqw; }                     /* on touch screens: just above the Jump pad */
 #fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 380ms steps(6); z-index: 6; } #fade.on { opacity: 1; }
 #warn { position: absolute; left: 0; right: 0; top: 0; z-index: 7; padding: .5cqw; text-align: center; font: 700 max(11px, 1.5cqw)/1.3 Nunito; background: var(--pink); color: var(--ink); border-bottom: .3cqw solid var(--ink); display: none; }
 @media (prefers-reduced-motion: reduce) { .layer, .ground, .actor, .deco, .logo span, #motes i { animation: none !important; } #motes { display: none; } }
@@ -138,7 +157,10 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 
 /* ---------- preloader: Lumi's head bobbing while the game loads; then the page opens like a clock hand, in square pixels ----------
    The white sheet with its pattern is drawn on a canvas (player.js), so the hand's edge can be made of pixels that drop away */
-#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vmin; }
+#preload { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vmin;
+  /* solid white with the pattern from the very first frame, before any script runs (the canvas copy of it takes over for the wipe) */
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' fill='none' stroke='%23281c3e' stroke-opacity='.08' stroke-width='1'/%3E%3Crect x='3.5' y='3.5' width='1' height='1' fill='%23281c3e' fill-opacity='.1'/%3E%3C/svg%3E") repeat; }
+#preload.done { background: none; }
 #preload canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 #preload .bob, #preload .pct { transition: opacity .25s ease, transform .25s ease; }
 #preload.done .bob, #preload.done .pct { opacity: 0; transform: scale(.85); }
@@ -152,6 +174,21 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 @keyframes headshadow { 50% { transform: scale(.72); opacity: .55; } }
 #preload .pct { font: 600 clamp(13px, 2.2vmin, 18px)/1 Pixelify, monospace; color: #281c3e; letter-spacing: .08em; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { #preload .head, #preload .shadow { animation: none; } }
+
+/* ---------- above the game, standing still: on the title screen two kaomoji take turns like the frames of a gif; while playing, the name ---------- */
+#brand { position: fixed; left: 50%; top: calc(50% - 72px * var(--k, 2) - 28px); translate: -50% -100%;   /* sits above the game's top edge, 28 px clear of it */ z-index: 1; pointer-events: none;
+  display: grid; place-items: center; font-size: max(0px, min(calc(16px * var(--k, 2)), calc((50vh - 72px * var(--k, 2)) * .5))); }
+#brand > * { grid-area: 1 / 1; transition: opacity .3s ease; }
+#brand span { color: var(--white); text-shadow: .04em 0 var(--ink), -.04em 0 var(--ink), 0 .04em var(--ink), 0 -.04em var(--ink); }   /* one colour */
+#brand .name { display: flex; font: 700 1em/1 Pixelify, monospace; opacity: 0; }
+#brand .kao { display: grid; place-items: center; font: 700 .8em/1.15 "Segoe UI Symbol", "MS Gothic", "Yu Gothic", "Noto Sans JP", sans-serif;
+  white-space: nowrap; }
+#brand .kao span { grid-area: 1 / 1; animation: kaoframe 1.2s steps(1, end) infinite; }
+#brand .kao span + span { animation-delay: -.6s; }
+@keyframes kaoframe { 0% { visibility: visible; } 50% { visibility: hidden; } }
+.playing #brand .kao { opacity: 0; }
+.playing #brand .name { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #brand .kao span { animation: none; } #brand .kao span + span { display: none; } }
 
 /* ---------- a little chat box about Lumi: right of the standing girl by day, above the sleepy girl at night ----------
    Made like the game's own buttons: thick grey border, a hard shadow under it, the name on a pink tag in the pixel font.

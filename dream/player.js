@@ -384,7 +384,7 @@ $("time").onclick = () => {
   if (!playing) titleWorld();
 };
 titleWorld();
-document.querySelector(".logo").innerHTML = [..."Meloryn"]
+for (const el of document.querySelectorAll(".logo, #brand .name")) el.innerHTML = [..."Meloryn"]
   .map((ch, i) => `<span aria-hidden="true" style="animation-delay:${i * 0.11}s">${ch}</span>`).join("");
 $("motes").innerHTML = Array.from({ length: 12 }, (_, i) =>
   `<i style="left:${(i * 37) % 96}%;top:${48 + ((i * 23) % 34)}%;animation-duration:.7s,${6 + (i % 5)}s;animation-delay:0s,${-i * 0.9}s"></i>`).join("");
