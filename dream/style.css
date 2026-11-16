@@ -161,7 +161,7 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
   --line: #8f8b9e; border: 3px solid var(--line); border-radius: 10px; box-shadow: 0 5px 0 var(--line); }   /* the same grey by day and at night */
 .chat b { position: absolute; left: 10px; top: 0; translate: 0 -60%; padding: 3px 9px 4px; font: 500 1.05em/1 Pixelify, monospace; letter-spacing: .03em;
   color: #281c3e; background: #faacd8; border: 2.5px solid var(--line); border-radius: 7px; box-shadow: 0 3px 0 var(--line); }   /* the name tag */
-.chat p { margin: 0; opacity: .7; }                                                                     /* the story: a little faded */
+.chat p { margin: 0; opacity: .7; font-size: .88em; }                                                                     /* the story: a little faded */
 .chat::after { content: ""; position: absolute; width: 12px; height: 12px; background: inherit; border: 3px solid var(--line); rotate: 45deg; }
 .chat.day { left: calc(50% + 128px * var(--k, 2) + 8px); top: 50%; }   /* placed by player.js: right of the girl, or above her if there is no room */
 .chat.day.beside::after { left: -9px; top: 22px; border-top: 0; border-right: 0; }      /* the tail points at her */
