@@ -22,7 +22,15 @@ function fit() {
   document.documentElement.style.setProperty("--k", k >= 2 ? Math.floor(k) : k);       // tiny screens: just fit the width (the girl beside the game uses it too)
 }
 // the chat boxes about Lumi must stay inside the window: their text gets smaller until they fit (13 px at most, 8 at least)
+// the two girls (and their chat boxes) only when the window has room for both at their full size; otherwise hidden
+function girlsFit() {
+  const r = document.documentElement, k = parseFloat(r.style.getPropertyValue("--k")) || 2;
+  const m = document.querySelector(".mascot")?.offsetHeight || 0, s = document.querySelector(".sleepy")?.offsetHeight || 0;
+  const ok = m >= 0.95 * Math.min(190 * k, 0.88 * innerHeight) && s >= 0.95 * Math.min(105 * k, 0.6 * innerHeight);
+  r.toggleAttribute("data-nogirls", !ok);
+}
 function fitChats() {
+  girlsFit();
   // by day: to the right of the standing girl, at her shoulders; if the window has no room there, above her
   // (not under her: Lumi's story runs under the game, as wide as it)
   const day = document.querySelector(".chat.day"), girl = document.querySelector(".mascot")?.getBoundingClientRect();

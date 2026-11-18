@@ -209,4 +209,5 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 .chat.night::after { right: 26px; bottom: -9px; border-left: 0; border-top: 0; }
 .chat.night b { background: #c9b4ff; }
 .chat.night, :root[data-dark] .chat.day { opacity: 0; }
+:root[data-nogirls] .mascot, :root[data-nogirls] .sleepy, :root[data-nogirls] .chat { visibility: hidden; }   /* window too small for them at full size */
 :root[data-dark] .chat.night { opacity: 1; }
