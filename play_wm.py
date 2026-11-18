@@ -5,7 +5,7 @@
     python play_wm.py --repo USER/meloryn-world            # weights published on Hugging Face
 
 Controls: Left/Right or A/D move, Space/Z/Up jump, X/J attack.
-          R restart from a new real level, Esc quit. --steps 2 is faster and rougher than the default 4.
+          R restart from a new real level, Esc quit. The default, 1 drawing step, tested best in the final evaluation.
 Measured on an RTX 3050 with untrained weights of the 180M base model: 20 fps at 4 steps, 30 fps at 2.
 The frame rate is capped at the game's own 20 fps.
 """
@@ -77,7 +77,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--vae")
     ap.add_argument("--repo", help="Hugging Face model repo, instead of --model and --vae")
-    ap.add_argument("--steps", type=int, default=4)
+    ap.add_argument("--steps", type=int, default=1)
     ap.add_argument("--scale", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--compare", action="store_true")
