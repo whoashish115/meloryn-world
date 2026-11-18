@@ -181,8 +181,8 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 #brand > * { grid-area: 1 / 1; transition: opacity .3s ease; }
 #brand span { color: var(--white); text-shadow: .04em 0 var(--ink), -.04em 0 var(--ink), 0 .04em var(--ink), 0 -.04em var(--ink); }   /* one colour */
 #brand .name { display: flex; font: 700 1em/1 Pixelify, monospace; opacity: 0; }
-#brand .kao { display: grid; place-items: center; font: 700 .8em/1.15 "Segoe UI Symbol", "MS Gothic", "Yu Gothic", "Noto Sans JP", sans-serif;
-  white-space: nowrap; }
+#brand .kao { display: grid; place-items: center; text-align: center; white-space: nowrap;
+  font: 700 .62em/1.15 "Segoe UI Symbol", "MS Gothic", "Yu Gothic", "Noto Sans JP", sans-serif; }   /* a plain font, a little smaller than the name */
 #brand .kao span { grid-area: 1 / 1; animation: kaoframe 1.2s steps(1, end) infinite; }
 #brand .kao span + span { animation-delay: -.6s; }
 @keyframes kaoframe { 0% { visibility: visible; } 50% { visibility: hidden; } }
