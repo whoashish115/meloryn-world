@@ -190,14 +190,14 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 .playing #brand .name { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #brand .kao span { animation: none; } #brand .kao span + span { display: none; } }
 
-/* ---------- a little chat box about Lumi: right of the standing girl by day, above the sleepy girl at night ----------
+/* ---------- a little chat box about Lumi (its colours follow the world, like the pause screen): right of the standing girl by day, above the sleepy girl at night ----------
    Made like the game's own buttons: thick grey border, a hard shadow under it, the name on a pink tag in the pixel font.
    It stays in its column beside the game; player.js makes its text smaller if it would not fit in the window */
 .chat { position: fixed; z-index: 1; width: calc(min(156px, var(--side) - 16px)); box-sizing: border-box; padding: 15px 12px 10px;
-  font: 400 13px/1.36 Nunito, "Segoe UI", sans-serif; color: #281c3e; background: #fff; pointer-events: none; transition: opacity .3s ease;
+  font: 400 13px/1.36 Nunito, "Segoe UI", sans-serif; color: #281c3e; background: color-mix(in srgb, var(--t-soft) 45%, #fff); pointer-events: none; transition: opacity .3s ease, background-color .3s ease;
   --line: #8f8b9e; border: 3px solid var(--line); border-radius: 10px; box-shadow: 0 5px 0 var(--line); }   /* the same grey by day and at night */
 .chat b { position: absolute; left: 10px; top: 0; translate: 0 -60%; padding: 3px 9px 4px; font: 500 1.05em/1 Pixelify, monospace; letter-spacing: .03em;
-  color: #281c3e; background: #faacd8; border: 2.5px solid var(--line); border-radius: 7px; box-shadow: 0 3px 0 var(--line); }   /* the name tag */
+  color: #281c3e; background: var(--t-main); border: 2.5px solid var(--line); transition: background-color .3s ease; border-radius: 7px; box-shadow: 0 3px 0 var(--line); }   /* the name tag */
 .chat p { margin: 0; opacity: .7; font-size: .88em; }                                                                     /* the story: a little faded */
 .chat::after { content: ""; position: absolute; width: 12px; height: 12px; background: inherit; border: 3px solid var(--line); rotate: 45deg; }
 .chat.day { left: calc(50% + 128px * var(--k, 2) + 8px); top: 50%; }   /* placed by player.js: right of the girl, or above her if there is no room */
@@ -205,9 +205,8 @@ kbd { font: 500 max(11px, 1.6cqw)/1 Pixelify; background: #f1ecff; border: .2cqw
 .chat.day.above::after { left: var(--tail, 120px); bottom: -9px; border-left: 0; border-top: 0; }   /* above her: the tail points down at her */
 /* at night: lined up with the sleepy girl's left edge, the tail at its bottom right pointing down at her */
 .chat.night { left: max(8px, calc(50% - 128px * var(--k, 2) - var(--gap) - var(--sh) * 95 / 129)); bottom: calc((100vh - 144px * var(--k, 2)) / 2 + var(--sh) + 20px);
-  color: #f3eeff; background: #221b4f; }   /* dark for the night */
+  color: #f3eeff; background: color-mix(in srgb, var(--backdrop), #fff 9%); }   /* dark: the page colour of this world, a little lighter */
 .chat.night::after { right: 26px; bottom: -9px; border-left: 0; border-top: 0; }
-.chat.night b { background: #c9b4ff; }
 .chat.night, :root[data-dark] .chat.day { opacity: 0; }
 :root[data-nogirls] .mascot, :root[data-nogirls] .sleepy, :root[data-nogirls] .chat { visibility: hidden; }   /* window too small for them at full size */
 :root[data-dark] .chat.night { opacity: 1; }
