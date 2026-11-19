@@ -13,3 +13,4 @@ itch/build/
 .gradio/
 node_modules/
 itch/meloryn-dream.zip
+runpod_out/
