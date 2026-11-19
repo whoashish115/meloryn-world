@@ -34,7 +34,7 @@ IDLE_S = 180                        # stop dreaming (and free the GPU) after thi
 
 
 class Player:
-    def __init__(self, steps=1, device=None, ctx_t=0.04, **weights):
+    def __init__(self, steps=2, device=None, ctx_t=0.04, **weights):
         dev = device or dev_default()
         amp_setup(dev)
         vae, model = load_play(dev, **weights)
@@ -156,7 +156,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--vae")
     ap.add_argument("--repo", help="Hugging Face model repo, instead of --model and --vae")
-    ap.add_argument("--steps", type=int, default=1, help="drawing steps per frame; 1 tested best and fastest")
+    ap.add_argument("--steps", type=int, default=2, help="drawing steps per frame; 1 is faster but the world turns into an empty road")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8200)
     ap.add_argument("--device", default=None)

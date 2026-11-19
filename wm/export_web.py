@@ -52,7 +52,7 @@ def starts(vae, cfg, n=6):
 
 
 @torch.no_grad()
-def export(model, vae, out, steps=1, ctx_t=0.04, trained=False, info=None):
+def export(model, vae, out, steps=2, ctx_t=0.04, trained=False, info=None):
     os.makedirs(out, exist_ok=True)
     model, vae, cfg = model.float().cpu().eval(), vae.float().cpu().eval(), model.cfg
     g = torch.Generator().manual_seed(0)

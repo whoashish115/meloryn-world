@@ -13,7 +13,7 @@ from wm.dit import apply_rope
 
 
 class FastStream:
-    def __init__(self, model, vae, steps=1, ctx_t=0.04, dtype=None, graph=None):
+    def __init__(self, model, vae, steps=2, ctx_t=0.04, dtype=None, graph=None):
         """Takes over `model` and `vae` (converts them to `dtype` in place)."""
         p = next(model.parameters())
         self.dev, cuda = p.device, p.device.type == "cuda"
