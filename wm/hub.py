@@ -1,7 +1,8 @@
-"""Build (and only with --push, upload) the Hugging Face model and dataset repos.
+"""Build (and only with --push, upload) the Hugging Face model, dataset and Space.
 
     python -m wm.hub model   --repo USER/meloryn-world --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
     python -m wm.hub dataset --repo USER/meloryn-clips --clips 200
+    python -m wm.hub space   --repo USER/meloryn-demo  --model-repo USER/meloryn-world
 
 Without --push this only writes a folder under release/ for you to look at. With --push the repo is created
 PRIVATE unless you add --public, and --license is required. Log in first with: hf auth login
@@ -26,6 +27,11 @@ def _fresh(path):
 def _write(path, text):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
+
+def _copy_code(out):
+    for pkg in ("game", "wm"):
+        shutil.copytree(os.path.join(ROOT, pkg), os.path.join(out, pkg), ignore=shutil.ignore_patterns("__pycache__"))
 
 
 # ---- model -----------------------------------------------------------------------------------
@@ -149,18 +155,46 @@ This is a fixed sample made with seed {seed}. Training does not use these files:
     return out
 
 
+# ---- space -----------------------------------------------------------------------------------
+def build_space(out, model_repo, license_):
+    import gradio
+    _fresh(out)
+    _copy_code(out)
+    shutil.copy(os.path.join(ROOT, "play", "hf_space.py"), f"{out}/app.py")
+    _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
+    _write(f"{out}/README.md", f"""---
+title: Meloryn
+emoji: 🌙
+colorFrom: indigo
+colorTo: pink
+sdk: gradio
+sdk_version: {gradio.__version__}
+app_file: app.py
+license: {license_}
+models: [{model_repo}]
+---
+
+Play clips of Meloryn, an original 2D platformer, and compare them with the world model's dream of the same inputs.
+The dream needs weights in `{model_repo}` (Space variable `MODEL_REPO`); without them only the real game is shown.
+""")
+    _write(f"{out}/model_repo.txt", model_repo)
+    return out
+
+
 def push(kind, folder, repo, public):
     from huggingface_hub import HfApi
     api = HfApi()
-    api.create_repo(repo, repo_type=kind, private=not public, exist_ok=True)
+    extra = {"space_sdk": "gradio"} if kind == "space" else {}
+    api.create_repo(repo, repo_type=kind, private=not public, exist_ok=True, **extra)
     api.upload_folder(folder_path=folder, repo_id=repo, repo_type=kind, commit_message=f"Upload Meloryn {kind}")
     print(f"pushed {kind} to {repo} ({'public' if public else 'private'})")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=["model", "dataset"])
+    ap.add_argument("kind", choices=["model", "dataset", "space"])
     ap.add_argument("--repo", required=True, help="USER/name on Hugging Face")
+    ap.add_argument("--model-repo", default=None, help="space: the model repo to load")
     ap.add_argument("--vae")
     ap.add_argument("--model")
     ap.add_argument("--report")
@@ -178,8 +212,10 @@ def main():
         if not (a.vae and a.model):
             raise SystemExit("model needs --vae and --model")
         build_model(out, a.repo, a.vae, a.model, lic, a.report, a.samples)
-    else:
+    elif a.kind == "dataset":
         build_dataset(out, lic, a.clips)
+    else:
+        build_space(out, a.model_repo or a.repo, lic)
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs) / 2 ** 20
     print(f"built {a.kind} in {out} ({size:.1f} MB)")
     if a.push:

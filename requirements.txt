@@ -10,3 +10,4 @@ aiohttp>=3.9            # play/serve_wm.py
 wandb>=0.17
 huggingface_hub>=0.30
 safetensors>=0.4
+gradio>=5

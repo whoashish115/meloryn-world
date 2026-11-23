@@ -9,5 +9,6 @@ eval/
 .env
 release/
 wandb/
+.gradio/
 node_modules/
 runpod_out/

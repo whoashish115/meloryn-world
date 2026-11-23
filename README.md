@@ -11,6 +11,7 @@ wm/            the world model: tokenizer, diffusion transformer, training, eval
 runpod.ps1     train on one rented H100 (RunPod)    runpod/   what runs on the pod (training, live view)
 play/          play_game.py: the real game · play_wm.py: the dream in a window (any NVIDIA GPU)
                serve_wm.py: the dream in a browser, with the themed page in play/dream/
+               hf_space.py: the Hugging Face Space (real game next to the dream)
 previews/      art previews
 ```
 
@@ -164,7 +165,12 @@ add `--push --license <id>` to upload it privately, and `--public` when you are 
 ```powershell
 .\.venv\Scripts\python -m wm.hub model   --repo USER/meloryn-world --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
 .\.venv\Scripts\python -m wm.hub dataset --repo USER/meloryn-clips --clips 200
+.\.venv\Scripts\python -m wm.hub space   --repo USER/meloryn-demo --model-repo USER/meloryn-world
 ```
+
+The Space (`play/hf_space.py`) shows the real game next to the model's dream of the same inputs. Try it here first:
+`$env:MODEL_DIR = "release\model"; python play\hf_space.py`. On free CPU hardware dreaming is slow. While the model repo
+is private, set the Space secret `HF_TOKEN` (a read token) so the Space can load it.
 
 ## If something goes wrong
 
