@@ -1,9 +1,13 @@
 """Title-screen art for the dreamed game, taken straight from the real game, plus its two bundled fonts.
 
-Already built into dream/media. Run `python dream_media.py` again only if the game art changes (needs npm install in dream/).
+Already built into play/dream/media. Run `python play/dream_media.py` again only if the game art changes
+(the fonts come from npm: `npm install` in play/dream/ first).
 """
 import os
 import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # the project folder: game/
 
 import numpy as np
 from PIL import Image

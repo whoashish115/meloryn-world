@@ -1,9 +1,13 @@
 """Play the real Meloryn game (the thing the world model learns to imitate).
 
-    python play_game.py
+    python play/play_game.py
 Controls: Left/Right or A/D move, Space/Z/Up jump, X/J attack, B toggles the bot, Esc quits.
 """
 import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # the project folder: game/
 
 import numpy as np
 import pygame

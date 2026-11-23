@@ -52,7 +52,6 @@
         </div>
       </div>
       <div class="loader" id="loader">
-        <div class="bar"><i id="fill"></i></div>
         <p id="msg" role="status">Waking up…</p>
       </div>
     </div>
@@ -63,8 +62,8 @@
     <h2>How it works</h2>
     <p>There is no game engine here: no levels, no physics, no sprites. A neural network looks at its last few frames
       and the keys you are holding, and draws the next frame. Then it does it again.</p>
-    <p>It learned by watching a scripted player in the original Meloryn. It remembers less than a second, so if you turn
-      back, the world may have changed behind you.</p>
+    <p>It learned by watching a scripted player in the original Meloryn. It remembers only the last second and a half, so if
+      you turn back, the world may have changed behind you.</p>
     <p class="dim" id="facts"></p>
     <button class="pbtn main" data-close>Back</button>
   </div></section>
@@ -95,7 +94,6 @@
   <div class="pad" data-k="left" style="left:2cqw">◀</div><div class="pad" data-k="right" style="left:13cqw">▶</div>
   <div class="pad" data-k="attack" style="right:13cqw">Slash</div><div class="pad" data-k="jump" style="right:2cqw">Jump</div>
   <div id="fade"></div>
-  <div id="warn">TEST BUILD · untrained weights · what you see is noise, not a game</div>
 </div>
 <script type="module" src="player.js"></script>
 </body>

@@ -2,16 +2,15 @@
 
 Meloryn is a small original 2D platformer (heroine **Lumi**; eight worlds: meadow, night, forest, stone, desert, snow,
 space and a violet castle with the final boss) built for one purpose: to teach a neural network to *be* the game.
-After training, `play_wm.py` lets you play a level where **every frame is dreamed by the model**
+After training, `play/play_wm.py` lets you play a level where **every frame is dreamed by the model**
 from your keyboard input — no game engine involved.
 
 ```
 game/          the real game (numpy, headless, ~4,000 frames/s per CPU core) + scripted player
 wm/            the world model: tokenizer, diffusion transformer, training, evaluation
-runpod.ps1     train on one rented H100 (RunPod)   runpod/     what runs on the pod (training, live view)
-play_game.py   play the real game                  play_wm.py  play the dream in a window (any NVIDIA GPU)
-serve_wm.py    play the dream from a browser       space/      Hugging Face Space demo
-dream/  itch/  the dreamed browser game (make_dream.py)
+runpod.ps1     train on one rented H100 (RunPod)    runpod/   what runs on the pod (training, live view)
+play/          play_game.py: the real game · play_wm.py: the dream in a window (any NVIDIA GPU)
+               serve_wm.py: the dream in a browser, with the themed page in play/dream/
 previews/      art previews
 ```
 
@@ -27,9 +26,9 @@ The project website lives in `..\meloryn-site` (Next.js; `npm run dev` there).
    *palette color per pixel*, so decoded frames stay crisp pixel art. Rare colors count more in the loss: Lumi is 0.5% of
    the picture. 252 colors. After a short training of only the decoder (`wm/finedec.py`): 99.97% of all pixels, 99.75% of
    Lumi's.
-3. **Dynamics model** (`wm/dit.py`, ~180M params, 12 layers). A diffusion transformer over the last 15 latent
-   frames: spatial attention inside each frame, causal attention across time, conditioned on your
-   action. One token per 16x16 game tile. Trained with flow matching and diffusion-forcing-style per-frame
+3. **Dynamics model** (`wm/dit.py`, ~180M params, 12 layers). A diffusion transformer over the latest latent frames
+   (15 in the coarse phase, 31 in the final fine one): spatial attention inside each frame, causal attention across time,
+   conditioned on your action. It draws one new frame at a time. Trained with flow matching and diffusion-forcing-style per-frame
    noise so long dreams stay stable. The loss counts Lumi, monsters and other small things more, at the places
    where they were one frame earlier (weighting where they turn out to be would teach that rare things are common).
 4. **Real-time play** (`wm/fast.py`). Past frames are cached, and the whole frame (denoising + decoding) is
@@ -140,14 +139,14 @@ See "Training on RunPod" above. Training on any other Linux machine with an NVID
 **On your PC** (RTX 3050 or any NVIDIA GPU). Install the CUDA build of PyTorch (command from pytorch.org), then:
 
 ```powershell
-python play_wm.py --model .\ema_fp16.pt --vae .\vae.pt --compare          # left: real game, right: the dream
-python play_wm.py --model .\ema_fp16.pt --vae .\vae.pt --steps 1          # faster, but the world empties out
+python play\play_wm.py --model runs\play\ema_fp16.pt --vae runs\play\vae.pt --compare     # left: real game, right: the dream
+python play\play_wm.py --model runs\play\ema_fp16.pt --vae runs\play\vae.pt --steps 1     # faster, but the world empties out
 ```
 
-**In a browser, with the model on this PC or any GPU machine** (the same themed page as the itch.io game):
+**In a browser, with the model on this PC or any GPU machine** (the themed page in `play/dream/`):
 
 ```powershell
-python serve_wm.py --model .\ema_fp16.pt --vae .\vae.pt                   # open the link it prints
+python play\serve_wm.py --model runs\play\ema_fp16.pt --vae runs\play\vae.pt              # open the link it prints
 ```
 
 On a rented machine add `--host 0.0.0.0` and set `WM_PLAY_KEY`. One player per GPU; the key is always required.
@@ -163,27 +162,9 @@ across restarts. No code, git or machine details are sent. Use a key you can rev
 add `--push --license <id>` to upload it privately, and `--public` when you are ready:
 
 ```powershell
-.\.venv\Scripts\python -m wm.hub model   --repo USER/meloryn-world --vae vae.pt --model ema_fp16.pt --report runs\base\eval\report.json --samples samples
+.\.venv\Scripts\python -m wm.hub model   --repo USER/meloryn-world --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
 .\.venv\Scripts\python -m wm.hub dataset --repo USER/meloryn-clips --clips 200
-.\.venv\Scripts\python -m wm.hub space   --repo USER/meloryn-demo --model-repo USER/meloryn-world
 ```
-
-The Space runs on free CPU hardware, where dreaming with the full model will be slow. Set the Space secret `HF_TOKEN`
-if the model repo is private.
-
-**itch.io: the small browser version** (an extra; no game engine: the visitor's graphics card runs the 27M model):
-
-```powershell
-cd dream; npm install --ignore-scripts; cd ..                       # once: browser runtime and fonts
-.\.venv\Scripts\python make_dream.py --test                          # try the page with untrained weights
-.\.venv\Scripts\python -m wm.evaluate --model game\ema_fp16.pt --vae gamevae\vae.pt --out game\eval
-.\.venv\Scripts\python make_dream.py --model game\ema_fp16.pt --vae gamevae\vae.pt --report game\eval\report.json
-```
-
-The last command writes `itch/meloryn-dream.zip`; upload it following `itch/PAGE.md`. It refuses to build from a model
-that has not been evaluated, or if the exported model does not match PyTorch. Use the `game` size (about 27M
-parameters, `--config game` in `wm.train`). The 180M model is for `play_wm.py` and `serve_wm.py`; browsers
-run it several times slower (about 5 fps by measurement on an RTX 3050, extrapolated from 3 of its 12 layers).
 
 ## If something goes wrong
 
@@ -198,7 +179,7 @@ run it several times slower (about 5 fps by measurement on an RTX 3050, extrapol
 ## Playing the real game
 
 ```powershell
-python play_game.py
+python play\play_game.py
 ```
 
 Arrows/A-D move · Space/Z/Up jump · X/J slash · B lets the bot play · Esc quits.

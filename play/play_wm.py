@@ -1,16 +1,20 @@
 """Play inside the trained world model: every frame you see is dreamed by the neural network.
 
-    python play_wm.py --model runs/base/ema_fp16.pt --vae runs/vae/vae.pt
-    python play_wm.py --model ... --vae ... --compare      # real game on the left, dream on the right
-    python play_wm.py --repo USER/meloryn-world            # weights published on Hugging Face
+    python play/play_wm.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt
+    python play/play_wm.py --model ... --vae ... --compare      # real game on the left, dream on the right
+    python play/play_wm.py --repo USER/meloryn-world            # weights published on Hugging Face
 
 Controls: Left/Right or A/D move, Space/Z/Up jump, X/J attack.
           R restart from a new real level, Esc quit. The default is 2 drawing steps: with 1 the world empties into a plain road.
-Measured on an RTX 3050 with untrained weights of the 180M base model: 20 fps at 4 steps, 30 fps at 2.
+With the final model on an RTX 3050: 15 / 10.5 / 8 frames per second at 1 / 2 / 3 steps.
 The frame rate is capped at the game's own 20 fps.
 """
 import argparse
+import os
+import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # the project folder: game/ and wm/
 
 import numpy as np
 import pygame

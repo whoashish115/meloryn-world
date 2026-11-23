@@ -255,7 +255,7 @@ def long_test(model, vae, device, dtype, n=4, frames=160, steps=2, ctx_t=0.04):
 
 
 def speed_test(model, vae, steps_list=(1, 2, 4), reps=30):
-    """Dreamed frames per second at batch 1, decoding included: exactly what play_wm.py and serve_wm.py run."""
+    """Dreamed frames per second at batch 1, decoding included: exactly what play/play_wm.py and play/serve_wm.py run."""
     cfg, out = model.cfg, {}
     dev = next(model.parameters()).device
     for s in steps_list:

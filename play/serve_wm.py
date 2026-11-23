@@ -1,9 +1,9 @@
 """Play the full world model on any CUDA GPU (a desktop card, a rented L4/A100/H100) from any browser.
 
     pip install aiohttp
-    python serve_wm.py --model ema_fp16.pt --vae vae.pt            # then open the printed link
-    python serve_wm.py --repo USER/meloryn-world                   # or weights published on Hugging Face
-    WM_PLAY_KEY=something python serve_wm.py ... --host 0.0.0.0    # reachable from other machines
+    python play/serve_wm.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt     # then open the printed link
+    python play/serve_wm.py --repo USER/meloryn-world                   # or weights published on Hugging Face
+    WM_PLAY_KEY=something python play/serve_wm.py ... --host 0.0.0.0    # reachable from other machines
 
 The model runs on the server; the browser only shows frames and sends keys. One player per GPU.
 A key is always required (made up at start if you do not set WM_PLAY_KEY), so strangers cannot use your GPU.
@@ -15,9 +15,12 @@ import hmac
 import os
 import secrets
 import shutil
+import sys
 import tempfile
 import time
 import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # the project folder: game/ and wm/
 
 import numpy as np
 import torch
@@ -60,9 +63,6 @@ class Player:
 def page():
     with open(os.path.join(HERE, "dream", "index.html"), encoding="utf-8") as f:
         html = f.read()
-    tag = '<script type="module"'
-    assert html.count(tag) == 1
-    html = html.replace(tag, f"<script>window.MELORYN_REMOTE = true</script>\n{tag}")
     for f in ("player.js", "style.css"):
         assert f'"{f}"' in html
         html = html.replace(f'"{f}"', f'"static/{f}"')

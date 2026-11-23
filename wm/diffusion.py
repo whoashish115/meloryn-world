@@ -132,7 +132,7 @@ class StreamSampler:
 
     The first frame equals sample_next exactly. Later frames differ slightly from it: cached features of old frames
     were computed with their own older history instead of being recomputed inside a fresh window. Check `hero_acc` and
-    the GIFs on the trained model before relying on it (play_wm.py --exact uses the recomputing sampler).
+    the GIFs on the trained model before relying on it (play/play_wm.py --exact uses the recomputing sampler).
     """
 
     def __init__(self, model, steps=4, ctx_t=0.04):
