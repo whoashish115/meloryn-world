@@ -64,6 +64,15 @@ def strip(frames, name, cw, ch):
     rgba(np.concatenate(tiles, axis=1)).save(f"{OUT}/{name}.png")
 
 
+WORLDS = ("day", "night", "forest", "stone", "desert", "snow", "space", "castle")
+
+
+def worlds():
+    """One moment from each of the eight worlds, four per row."""
+    shots = [play(seed_of(w), 150, seed_of(w) + 1)[-1] for w in WORLDS]
+    return np.concatenate([np.concatenate(shots[r * 4:r * 4 + 4], 1) for r in range(2)], 0)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     art = A.theme_art(0)
@@ -111,12 +120,7 @@ def main():
     kit = np.full((20, len(tiles) * 18 + 2), sky, np.uint8)
     for i, t in enumerate(tiles):
         put(kit, t, 2 + i * 18, 2)
-    shots = []
-    for theme in ("day", "night"):
-        seeds = [s for s in range(200) if Game(s).art.name == theme][:4]
-        shots += [play(s, 120 + 60 * i, s + 1)[-1] for i, s in enumerate(seeds)]
-    world = np.concatenate([np.concatenate(shots[r * 2:r * 2 + 2], 1) for r in range(4)], 0)
-    for name, idx, sc in (("lumi_final", sheet, 8), ("kit", kit, 6), ("world_themes", world, 2)):
+    for name, idx, sc in (("lumi_final", sheet, 8), ("kit", kit, 6), ("world_themes", worlds(), 2)):
         im = up(idx, sc)
         im.save(f"{OUT}/{name}.png")
         im.save(f"{PREV}/{name}.png")
