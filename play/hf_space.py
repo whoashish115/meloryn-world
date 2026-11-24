@@ -126,7 +126,7 @@ if not os.path.exists(_logo):                                   # in the reposit
 LOGO = "data:image/png;base64," + base64.b64encode(open(_logo, "rb").read()).decode() if os.path.exists(_logo) else ""
 
 THEME = gr.themes.Soft(
-    primary_hue=VIOLET, secondary_hue=VIOLET, neutral_hue="zinc", text_size=gr.themes.sizes.text_lg,
+    primary_hue=VIOLET, secondary_hue=VIOLET, neutral_hue="zinc", text_size=gr.themes.sizes.text_md,
     spacing_size=gr.themes.sizes.spacing_sm,
     font=[gr.themes.GoogleFont("Nunito"), "Segoe UI", "system-ui", "sans-serif"],
     font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"],
@@ -135,8 +135,6 @@ THEME = gr.themes.Soft(
     button_primary_background_fill_dark=GRADIENT, button_primary_background_fill_hover_dark=GRADIENT_HOVER,
     button_primary_text_color="#ffffff", button_primary_text_color_dark="#ffffff",
     slider_color=BRAND, slider_color_dark=BRAND_LIGHT, checkbox_background_color_selected=BRAND, color_accent=BRAND,
-    checkbox_label_background_fill_selected=BRAND, checkbox_label_background_fill_selected_dark=BRAND_LIGHT,
-    checkbox_label_text_color_selected="#ffffff", checkbox_label_text_color_selected_dark="#121215",
 )
 HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">'
 PIXEL = '"Pixelify Sans", monospace'
@@ -151,9 +149,8 @@ CSS = f"""
 #mh-top p {{margin: 3px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
 #mh-screen {{border: 3px solid #3b3a8a; border-radius: 14px; overflow: hidden; background: #1d1c2e}}
 #mh-screen img {{width: 100%; height: auto; object-fit: contain; image-rendering: pixelated}}
-#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.3rem; font-weight: 600; min-height: 48px}}
+#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.25rem; font-weight: 600; min-height: 44px}}
 #mh-go {{border: none}}
-#mh-inputs label, #mh-steps label {{font-size: .95rem}}
 .mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
 .mh-stats {{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px}}
 .mh-stat {{padding: 8px 12px; border: 1px solid var(--border-color-primary); border-radius: 10px; background: var(--background-fill-primary)}}
@@ -161,6 +158,9 @@ CSS = f"""
 .dark .mh-stat b {{color: {BRAND_LIGHT}}}
 .mh-stat span {{font-size: .82rem; line-height: 1.25; color: var(--body-text-color-subdued)}}
 button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
+#mh-about, #mh-about p, #mh-about li {{font-size: 14px !important; line-height: 1.5 !important}}
+#mh-about p {{margin: 0 0 6px !important}}
+label span, .block-info, .block-title {{font-size: 13px}}
 @media (max-width: 720px) {{
   .mh-stats {{grid-template-columns: repeat(2, minmax(0, 1fr))}}
   #mh-top h1 {{font-size: 2.2rem}}
@@ -206,18 +206,18 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
             "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div></div>")
     screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False)
     now = gr.HTML(status("Loading a clip of the real game…"))
-    preset = gr.Radio(list(PRESETS), value="Run and jump", label="Inputs", elem_id="mh-inputs")
-    with gr.Row(equal_height=True):
-        seed = gr.Number(1, label="Level", precision=0, minimum=0, min_width=100, scale=1)
-        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=200, scale=3)
-        steps = gr.Radio([1, 2, 3, 4], value=2, label="Drawing steps", elem_id="mh-steps", min_width=200, scale=2)
+    with gr.Row(equal_height=True):                    # every setting on one line; it wraps on narrow screens
+        seed = gr.Number(1, label="Level", precision=0, minimum=0, min_width=90, scale=1)
+        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=150, scale=2)
+        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=180, scale=3)
+        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=110, scale=1)
     with gr.Row():
         go = gr.Button("Dream", elem_id="mh-go", variant="primary", scale=3, min_width=160)
         real = gr.Button("Real game", elem_id="mh-real", variant="secondary", scale=1, min_width=140)
     gr.HTML("<div class='mh-stats'>" + "".join(f"<div class='mh-stat'><b>{v}</b><span>{t}</span></div>" for v, t in STATS)
             + "</div>")
     with gr.Accordion("How it works", open=False):
-        gr.Markdown(ABOUT)
+        gr.Markdown(ABOUT, elem_id="mh-about")
     go.click(on_dream, [seed, preset, n_frames, steps], [screen, now])
     real.click(on_real, seed, [screen, now])
     demo.load(on_real, seed, [screen, now])
