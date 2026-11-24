@@ -4,6 +4,7 @@ Built into a Space folder by `python -m wm.hub space` (it becomes app.py there, 
 Try it on this PC first, with a model folder built by `python -m wm.hub model`:
     $env:MODEL_DIR = "release/model"; python play/hf_space.py
 """
+import base64
 import copy
 import os
 import sys
@@ -112,23 +113,114 @@ def dream(seed, preset, n_frames, steps):
     return gif(frames), f"Left: real game. Right: dream. {n} frames in {dt:.1f} s ({n / dt:.2f} frames/s on {device})."
 
 
-with gr.Blocks(title="Meloryn") as demo:
-    gr.Markdown("# Meloryn\nAn original 2D platformer, and a small world model that learns to predict it from your inputs.")
-    with gr.Tab("Dream"):
-        gr.Markdown("Same starting moment, same inputs: the real game on the left, the model's prediction on the right. On a CPU this is slow.")
-        with gr.Row():
-            d_seed = gr.Number(1, label="Level seed", precision=0)
-            d_preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs")
-            d_n = gr.Slider(1, 32, 8, step=1, label="Frames to dream")
-            d_steps = gr.Slider(1, 4, 2, step=1, label="Drawing steps")
-        d_btn = gr.Button("Dream", variant="primary")
-        d_img, d_msg = gr.Image(label="Real | Dream", type="filepath"), gr.Markdown()
-        d_btn.click(dream, [d_seed, d_preset, d_n, d_steps], [d_img, d_msg])
-    with gr.Tab("Real game"):
-        with gr.Row():
-            r_seed, r_sec = gr.Number(1, label="Level seed", precision=0), gr.Slider(1, 10, 4, step=1, label="Seconds")
-        r_btn, r_img = gr.Button("Play a clip", variant="primary"), gr.Image(label="Real game (scripted player)", type="filepath")
-        r_btn.click(real_game, [r_seed, r_sec], r_img)
+# ---- the page: a game screen on top, one line of controls under it, in the violet of the Meloryn site -------------
+BRAND = "#5654c4"          # violet, the site's accent
+BRAND_LIGHT = "#a39df7"    # the same on dark pages
+GRADIENT = "linear-gradient(100deg, #8f89ee 0%, #5654c4 55%, #3b3a8a 100%)"           # light to dark violet
+GRADIENT_HOVER = "linear-gradient(100deg, #7c79dd 0%, #4846a8 55%, #2e2d6b 100%)"
+VIOLET = gr.themes.Color(c50="#ecebfa", c100="#dddcf6", c200="#c4c2ef", c300="#a39df7", c400="#7c79dd", c500="#5654c4",
+                         c600="#4846a8", c700="#3b3a8a", c800="#2e2d6b", c900="#24233a", c950="#1d1c2e", name="meloryn_violet")
+_logo = os.path.join(HERE, "head.png")
+if not os.path.exists(_logo):                                   # in the repository the art sits next to the page
+    _logo = os.path.join(HERE, "dream", "media", "art", "head.png")
+LOGO = "data:image/png;base64," + base64.b64encode(open(_logo, "rb").read()).decode() if os.path.exists(_logo) else ""
+
+THEME = gr.themes.Soft(
+    primary_hue=VIOLET, secondary_hue=VIOLET, neutral_hue="zinc", text_size=gr.themes.sizes.text_lg,
+    spacing_size=gr.themes.sizes.spacing_sm,
+    font=[gr.themes.GoogleFont("Nunito"), "Segoe UI", "system-ui", "sans-serif"],
+    font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"],
+).set(
+    button_primary_background_fill=GRADIENT, button_primary_background_fill_hover=GRADIENT_HOVER,
+    button_primary_background_fill_dark=GRADIENT, button_primary_background_fill_hover_dark=GRADIENT_HOVER,
+    button_primary_text_color="#ffffff", button_primary_text_color_dark="#ffffff",
+    slider_color=BRAND, slider_color_dark=BRAND_LIGHT, checkbox_background_color_selected=BRAND, color_accent=BRAND,
+    checkbox_label_background_fill_selected=BRAND, checkbox_label_background_fill_selected_dark=BRAND_LIGHT,
+    checkbox_label_text_color_selected="#ffffff", checkbox_label_text_color_selected_dark="#121215",
+)
+HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">'
+PIXEL = '"Pixelify Sans", monospace'
+# the pixel font draws small, so everything set in it is a size larger than the text around it
+CSS = f"""
+.gradio-container {{max-width: 1040px !important; margin: 0 auto !important}}
+.html-container {{padding: 0 !important}}
+#mh-top {{display: flex; align-items: center; gap: 14px; margin: 4px 0 2px}}
+#mh-top img {{flex: none; width: 48px; height: 45px; image-rendering: pixelated}}
+#mh-top h1 {{font-family: {PIXEL}; font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0; color: {BRAND}}}
+.dark #mh-top h1 {{color: {BRAND_LIGHT}}}
+#mh-top p {{margin: 3px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
+#mh-screen {{border: 3px solid #3b3a8a; border-radius: 14px; overflow: hidden; background: #1d1c2e}}
+#mh-screen img {{width: 100%; height: auto; object-fit: contain; image-rendering: pixelated}}
+#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.3rem; font-weight: 600; min-height: 48px}}
+#mh-go {{border: none}}
+#mh-inputs label, #mh-steps label {{font-size: .95rem}}
+.mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
+.mh-stats {{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px}}
+.mh-stat {{padding: 8px 12px; border: 1px solid var(--border-color-primary); border-radius: 10px; background: var(--background-fill-primary)}}
+.mh-stat b {{display: block; font-family: {PIXEL}; font-size: 1.45rem; line-height: 1.15; color: {BRAND}}}
+.dark .mh-stat b {{color: {BRAND_LIGHT}}}
+.mh-stat span {{font-size: .82rem; line-height: 1.25; color: var(--body-text-color-subdued)}}
+button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
+@media (max-width: 720px) {{
+  .mh-stats {{grid-template-columns: repeat(2, minmax(0, 1fr))}}
+  #mh-top h1 {{font-size: 2.2rem}}
+}}
+"""
+# light or dark from the device, and it switches live with it (Hugging Face would otherwise pass its own site theme)
+FOLLOW_DEVICE_THEME = """
+() => {
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => document.body.classList.toggle("dark", dark.matches);
+  apply();
+  dark.addEventListener("change", apply);
+}
+"""
+STATS = [("180M", "parameters, one diffusion transformer"), ("31 frames", "of memory, about 1.5 s"),
+         ("99.6%", "Lumi drawn right one frame ahead"), ("99.0%", "pixels right eight frames ahead")]
+ABOUT = """
+Meloryn is an original 2D platformer (heroine Lumi, eight worlds) and a world model that learned to *be* the game:
+given its last 31 frames and the buttons being pressed, it draws the next frame. No game engine runs while it dreams.
+
+**Dream** starts from a real moment of a level, gives the same inputs to the game and to the model, and shows both side
+by side: the real game on the left, the dream on the right. **Drawing steps** is how many times the model refines each
+frame: 2 keeps the world full, 1 is faster but the road empties out. In the full player on a graphics card it runs at
+about 10 frames per second; here the frames are drawn in one go after you press the button.
+"""
+
+
+def status(text):
+    return f"<p class='mh-status'>{text}</p>"
+
+
+def on_dream(seed, preset, n_frames, steps):
+    pic, text = dream(seed, preset, n_frames, int(steps))
+    return pic, status(text)
+
+
+def on_real(seed):
+    return real_game(seed, 4), status("The real game: 4 seconds of the scripted player that made the training data.")
+
+
+with gr.Blocks(title="Meloryn", fill_width=True) as demo:
+    gr.HTML(f"<div id='mh-top'>{f'<img src={chr(39)}{LOGO}{chr(39)} alt={chr(39)}{chr(39)}>' if LOGO else ''}<div><h1>Meloryn</h1>"
+            "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div></div>")
+    screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False)
+    now = gr.HTML(status("Loading a clip of the real game…"))
+    preset = gr.Radio(list(PRESETS), value="Run and jump", label="Inputs", elem_id="mh-inputs")
+    with gr.Row(equal_height=True):
+        seed = gr.Number(1, label="Level", precision=0, minimum=0, min_width=100, scale=1)
+        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=200, scale=3)
+        steps = gr.Radio([1, 2, 3, 4], value=2, label="Drawing steps", elem_id="mh-steps", min_width=200, scale=2)
+    with gr.Row():
+        go = gr.Button("Dream", elem_id="mh-go", variant="primary", scale=3, min_width=160)
+        real = gr.Button("Real game", elem_id="mh-real", variant="secondary", scale=1, min_width=140)
+    gr.HTML("<div class='mh-stats'>" + "".join(f"<div class='mh-stat'><b>{v}</b><span>{t}</span></div>" for v, t in STATS)
+            + "</div>")
+    with gr.Accordion("How it works", open=False):
+        gr.Markdown(ABOUT)
+    go.click(on_dream, [seed, preset, n_frames, steps], [screen, now])
+    real.click(on_real, seed, [screen, now])
+    demo.load(on_real, seed, [screen, now])
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=THEME, css=CSS, head=HEAD, js=FOLLOW_DEVICE_THEME, favicon_path=_logo if os.path.exists(_logo) else None)

@@ -161,6 +161,7 @@ def build_space(out, model_repo, license_):
     _fresh(out)
     _copy_code(out)
     shutil.copy(os.path.join(ROOT, "play", "hf_space.py"), f"{out}/app.py")
+    shutil.copy(os.path.join(ROOT, "play", "dream", "media", "art", "head.png"), f"{out}/head.png")    # logo and tab icon
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
 title: Meloryn
