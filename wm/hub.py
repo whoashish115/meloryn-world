@@ -35,54 +35,201 @@ def _copy_code(out):
 
 
 # ---- model -----------------------------------------------------------------------------------
-def model_card(repo, license_, cfg, n_params, report):
-    if report:
-        rows = "\n".join(f"| {k} | {v} |" for k, v in report.items() if k != "model")
-        results = f"Produced by `wm.evaluate`.\n\n| Metric | Value |\n| --- | --- |\n{rows}"
+CODE = ("game", "wm", "play", "runpod", "runpod.ps1", "requirements.txt")      # everything needed to play and to retrain
+ROWS = [  # (report key, what it measures, how to show it)
+    ("val_loss", "Validation flow loss ↓", "{:.4f}"),
+    ("acc@1", "Pixels right, 1 frame ahead ↑", "pct2"),
+    ("acc@8", "Pixels right, 8 frames ahead ↑", "pct"),
+    ("acc@32", "Pixels right, 32 frames ahead ↑", "pct"),
+    ("hero_acc_1@1steps", "Lumi drawn right, 1 frame ahead ↑", "pct"),
+    ("hero_acc_4@1steps", "Lumi drawn right, 4 frames ahead ↑", "pct"),
+    ("control_ratio.move", "Reacts to *move* like the game (1.0 = same)", "{:.2f}"),
+    ("control_ratio.jump", "Reacts to *jump* like the game (1.0 = same)", "{:.2f}"),
+    ("event_mote", "Mote pick-up drawn ↑", "pct0"),
+    ("event_heart", "Heart loss drawn ↑", "pct0"),
+    ("event_death", "Death and restart drawn ↑", "pct0"),
+    ("long_ok_400@1steps", "Picture intact after 20 s of free play ↑", "pct"),
+]
+
+
+def _get(report, key):
+    v = report
+    for k in key.split("."):
+        v = v.get(k) if isinstance(v, dict) else None
+    return v
+
+
+def _fmt(v, how):
+    if v is None:
+        return "–"
+    if how.startswith("pct"):
+        d = int(how[3:] or 1)
+        return f"{int(100 * v * 10 ** d + 0.5) / 10 ** d:.{d}f}%"         # half up: 12.5% shows as 13%
+    return how.format(v)
+
+
+def results_table(report, base=None):
+    if not report:
+        return "**Not evaluated.** No evaluation report was supplied when this card was built."
+    if base:
+        head = "| Metric | Coarse phase | **Final (fine phase)** |\n| --- | ---: | ---: |"
+        rows = [f"| {name} | {_fmt(_get(base, k), how)} | **{_fmt(_get(report, k), how)}** |" for k, name, how in ROWS]
     else:
-        results = "**Not evaluated.** No evaluation report was supplied when this card was built."
+        head = "| Metric | Final |\n| --- | ---: |"
+        rows = [f"| {name} | {_fmt(_get(report, k), how)} |" for k, name, how in ROWS]
+    return head + "\n" + "\n".join(rows)
+
+
+def model_card(repo, license_, cfg, n_params, report, base=None, dataset=None, space=None, author=None, gifs=()):
+    T, ctx = cfg["T"], cfg["T"] - 1
+    tokens = (cfg["lat_h"] // cfg["patch"]) * (cfg["lat_w"] // cfg["patch"])
+    name = repo.split("/")[-1]
+    links = [f"[Space]({'https://huggingface.co/spaces/' + space})" if space else "",
+             f"[Dataset]({'https://huggingface.co/datasets/' + dataset})" if dataset else "",
+             "Code: in this repository (`game/`, `wm/`, `play/`, `runpod/`)"]
+    teaser = "\n".join(f"![{g}](samples/{g})" for g in gifs[:1])
+    meta_data = f"datasets: [{dataset}]\n" if dataset else ""
+    bib_author = f"  author = {{{author}}},\n" if author else ""            # no name unless one is given
     return f"""---
 license: {license_}
-tags: [world-model, diffusion, game, pixel-art]
+library_name: pytorch
+tags: [world-model, diffusion, diffusion-transformer, game, pixel-art, video-prediction, interactive]
 pipeline_tag: image-to-video
----
+{meta_data}---
 
-# Meloryn world model
+# {name}: a world model that dreams an original 2D platformer
 
-An action-conditioned diffusion transformer that predicts the next frame of **Meloryn**, an original 2D
-platformer, from the previous {cfg['T'] - 1} frames and the player's action (256x144, 20 fps, 12 actions).
+**Meloryn** is an original 2D platformer (heroine Lumi, eight worlds, a final boss) built to be learned, and this is the
+{round(n_params, -1):.0f}M-parameter action-conditioned diffusion transformer trained on it. Given the last {ctx} frames
+({ctx / 20:.2f} s at 20 fps) and the button being pressed, it draws the next frame. Run it in a loop and the whole game is
+played inside the network: no engine, no levels, no physics.
 
-| File | What it is |
+{" · ".join(x for x in links if x)}
+
+{teaser}
+
+## At a glance
+
+| | |
 | --- | --- |
-| `dynamics.safetensors` | world model weights, fp16 EMA ({n_params:.1f}M parameters) |
-| `tokenizer.safetensors` | frame tokenizer (palette decoder) |
-| `config.json` | both configurations |
-
-```python
-from huggingface_hub import snapshot_download
-from wm.hub import load_release          # code from the Meloryn repository
-vae, model = load_release(snapshot_download("{repo}"))
-```
-
-Play it on any NVIDIA GPU (code from the Meloryn repository): `python play/play_wm.py --repo {repo}` in a window, or
-`python play/serve_wm.py --repo {repo}` and open the link it prints.
+| Parameters | {n_params:.1f}M (dynamics, fp16 EMA) + 1.7M (tokenizer) |
+| Frames | 256×144, 252-colour palette, 20 fps |
+| Actions | 12 = move {{none, left, right}} × jump × slash |
+| Memory | {ctx} frames ({ctx / 20:.2f} s) |
+| Tokens per frame | {tokens} (one per {256 // (cfg["lat_w"] // cfg["patch"])}×{256 // (cfg["lat_w"] // cfg["patch"])} pixels) |
+| Play speed | about 10 frames/s on an RTX 3050 (6 GB) with 2 drawing steps (the game runs at 20) |
+| Training | about 38 H100-equivalent hours on one rented GPU, 47M frames |
 
 ## Results
 
-{results}
+Final checkpoints, produced by `python -m wm.evaluate` (raw reports in `eval/`). The coarse phase is the same weights
+before they were grown to finer tokens and longer memory.
 
-## Training data
+{results_table(report, base)}
 
-Generated by a scripted player in the game itself; no recorded human play and no third-party game footage.
+**Drawing steps at play time** (20 s of free play against the real game under the same keys, measured on an RTX 3050):
+
+| Steps | Motes per picture (real game 5.3) | What the world looks like | Frames/s |
+| --- | ---: | --- | ---: |
+| 1 | 0.25 | an empty road after a few seconds | 15.2 |
+| **2 (default)** | **6.3** | flowers, monsters and motes keep coming | **10.5** |
+| 3 | 4.1 | busiest, but the floor broke up after 20 s | 7.9 |
+
+## Quick start
+
+```bash
+git clone https://huggingface.co/{repo} && cd {name}          # weights and code together (git lfs)
+pip install -r requirements.txt                                # plus the CUDA build of PyTorch from pytorch.org
+python play/play_wm.py --repo .                                # play the dream in a window
+python play/play_wm.py --repo . --compare                      # the real game on the left, the dream on the right
+python play/serve_wm.py --repo .                               # the same in a browser page; open the printed link
+python play/play_game.py                                       # the real game
+```
+
+Controls: arrows or A/D move, Space/Z/Up jump, X/J slash, R starts a new dream, Esc quits.
+
+```python
+from wm.hub import load_release
+vae, model = load_release(".")          # tokenizer and world model, ready for wm.fast.FastStream
+```
+
+## What is in this repository
+
+| Path | What it is |
+| --- | --- |
+| `dynamics.safetensors` | world model weights, fp16 EMA |
+| `tokenizer.safetensors` | frame tokenizer (encoder + palette decoder) |
+| `config.json` | both configurations |
+| `eval/` | the raw evaluation reports of the final and the coarse model |
+| `samples/` | real game (top) against the model's dream (bottom) in all eight worlds |
+| `game/` | the real game: numpy, headless, about 4,000 frames/s per CPU core, plus the scripted players |
+| `wm/` | tokenizer, diffusion transformer, training, evaluation, fast play |
+| `play/` | play in a window, in a browser, or as a Space |
+| `runpod.ps1`, `runpod/` | the whole training run on one RunPod H100, start to finish |
+
+## Method
+
+- **Tokenizer** (`wm/vae.py`). A convolutional autoencoder (channels 32-64-128, two 2× downsamplings) maps a frame to an
+  8×36×64 latent. The decoder predicts a *palette colour per pixel* (252-way classification), so decoded frames are
+  always exact pixel art. Rare colours count more in the loss: Lumi is 0.5% of the picture.
+- **Dynamics** (`wm/dit.py`). {cfg["depth"]} transformer blocks of width {cfg["dim"]}: spatial attention inside each frame,
+  causal attention across frames with rotary positions, adaLN-Zero conditioning on each frame's noise level and the
+  action that produced it.
+- **Objective** (`wm/diffusion.py`). Rectified flow with a separate noise level per frame, in the style of diffusion
+  forcing: a nearly clean context and noised frames to predict. Actions are dropped 10% of the time. Cells holding Lumi,
+  monsters and motes are weighted more, at the place they were one frame earlier.
+- **Play** (`wm/fast.py`). Past frames are encoded once and their keys and values kept in a ring buffer; each new frame
+  is integrated from noise in 2 Euler steps, and the whole frame (denoising and decoding) is replayed as a CUDA graph.
+  Context frames get light noise (t = 0.04).
+
+## Training
+
+Data is generated on the fly: CPU workers run the real game with a scripted player (half the time it plays more like a
+person: left as often as right, stops, turns around) and stream frames and actions straight into training. Nothing is
+stored, and no recorded human play or third-party footage is used.
+
+Two phases on the same weights: **coarse**, one token per 16×16 pixels and 15 frames of memory, to step 47,445; then the
+weights are **grown** (`wm/grow.py`) to one token per 8×8 pixels and 31 frames of memory, and trained to step 183,057
+with a learning-rate cool-down. From a few hours into each phase, 30% of the steps start from the model's own dreamed
+frames, so errors do not pile up in play. AdamW (β = 0.9, 0.99, weight decay 0.01), bf16, EMA 0.9999; batch 64 × 16
+frames (coarse) and 8 × 32 frames (fine). About 38 H100-equivalent hours in all, 29 of them on the world model.
+
+`runpod.ps1` reproduces the run on one RunPod H100: it creates the pod, trains the tokenizer, both phases and the
+evaluation, backs up to a private Hugging Face repo and deletes the pod at the end.
+
+## Evaluation
+
+`wm.evaluate` runs on fixed held-out clips from all eight worlds. *Pixels right k frames ahead*: the model rolls out
+with the real actions and every pixel is compared with the real game. *Lumi drawn right*: the same inside the box
+around the heroine. *Reacts to keys*: how much a different action changes the dream, divided by how much it changes the
+real game from the same state. *Events*: whether a mote pick-up, a lost heart or a death and restart shows up when the
+game says it happens. *Picture intact*: the share of a 20-second free-play dream that is still a valid game picture.
 
 ## Limitations
 
-The context is {cfg['T'] - 1} frames ({(cfg['T'] - 1) / 20:.2f} s), so there is no long-term memory: scrolling back may
-show a different level, and small text can blur. It only models Meloryn.
+- The memory is {ctx} frames ({ctx / 20:.1f} s). Beyond it the dream drifts (87% of pixels right 32 frames ahead), and
+  scrolling back can show a different level.
+- In free play it rarely draws the heart pick-ups, and the score counter can drift.
+- It only models Meloryn, an environment that is simple by design.
+
+## Citation
+
+```bibtex
+@misc{{meloryn2026,
+  title  = {{Meloryn: Learning to Dream a 2D Platformer with a Small Action-Conditioned World Model}},
+{bib_author}  year   = {{2026}},
+  url    = {{https://huggingface.co/{repo}}}
+}}
+```
+
+## License
+
+{license_}. The game, its art, the levels, the code and the weights are original work made for this project.
 """
 
 
-def build_model(out, repo, vae_path, model_path, license_, report_path=None, samples=None):
+def build_model(out, repo, vae_path, model_path, license_, report_path=None, samples=None, base_report=None,
+                dataset=None, space=None, author=None, code=True):
     from safetensors.torch import save_file
     _fresh(out)
     vae = torch.load(vae_path, map_location="cpu")
@@ -93,12 +240,29 @@ def build_model(out, repo, vae_path, model_path, license_, report_path=None, sam
     vcfg = {k: list(v) if isinstance(v, tuple) else v for k, v in vae["config"].items()}
     _write(f"{out}/config.json", json.dumps({"tokenizer": vcfg, "dynamics": ck["config"]}, indent=2))
     report = json.load(open(report_path, encoding="utf-8")) if report_path else None
-    n = sum(v.numel() for v in sd.values()) / 1e6
-    _write(f"{out}/README.md", model_card(repo, license_, ck["config"], n, report))
+    base = json.load(open(base_report, encoding="utf-8")) if base_report else None
+    os.makedirs(f"{out}/eval")
+    for r, nm in ((report, "final"), (base, "coarse")):
+        if r:
+            _write(f"{out}/eval/{nm}.json", json.dumps({k: v for k, v in r.items() if k != "model"}, indent=2))
+    gifs = []
     if samples and os.path.isdir(samples):
         os.makedirs(f"{out}/samples")
-        for g in sorted(x for x in os.listdir(samples) if x.endswith(".gif"))[-4:]:
-            shutil.copy(os.path.join(samples, g), f"{out}/samples/{g}")
+        for root, _, files in os.walk(samples):
+            for g in sorted(files):
+                if g.endswith(".gif") and g not in gifs:
+                    shutil.copy(os.path.join(root, g), f"{out}/samples/{g}")
+                    gifs.append(g)
+        gifs.sort(key=lambda g: g != "worlds.gif")                      # the eight-world picture first
+    if code:
+        skip = shutil.ignore_patterns("__pycache__", "node_modules", "*.pyc")
+        for p in CODE:
+            src = os.path.join(ROOT, p)
+            (shutil.copytree(src, f"{out}/{p}", ignore=skip) if os.path.isdir(src) else shutil.copy(src, f"{out}/{p}"))
+    n = sum(v.numel() for v in sd.values()) / 1e6
+    _write(f"{out}/README.md", model_card(repo, license_, ck["config"], n, report, base, dataset, space, author, gifs))
+    _write(f"{out}/.gitattributes", "*.safetensors filter=lfs diff=lfs merge=lfs -text\n*.gif filter=lfs diff=lfs merge=lfs -text\n"
+           "*.png filter=lfs diff=lfs merge=lfs -text\n*.woff2 filter=lfs diff=lfs merge=lfs -text\n")
     return out
 
 
@@ -119,7 +283,7 @@ def load_play(device, model=None, vae=None, repo=None):
     """(tokenizer, world model) from local files, or from a published model repo (downloads it)."""
     if repo:
         from huggingface_hub import snapshot_download
-        v, m = load_release(snapshot_download(repo), device)
+        v, m = load_release(repo if os.path.isdir(repo) else snapshot_download(repo), device)
         return v.eval().requires_grad_(False), m
     if not (model and vae):
         raise SystemExit("give --model and --vae, or --repo USER/meloryn-world")
@@ -200,6 +364,10 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--report")
     ap.add_argument("--samples", help="folder of real|dream GIFs")
+    ap.add_argument("--report-base", help="model: the coarse model's report, shown next to the final one")
+    ap.add_argument("--dataset-repo", help="model: the dataset repo to link")
+    ap.add_argument("--space-repo", help="model: the Space to link")
+    ap.add_argument("--author", help="model: author for the citation")
     ap.add_argument("--clips", type=int, default=200)
     ap.add_argument("--license", default=None, help="e.g. mit, apache-2.0, cc-by-nc-4.0")
     ap.add_argument("--out", default=None)
@@ -212,7 +380,8 @@ def main():
     if a.kind == "model":
         if not (a.vae and a.model):
             raise SystemExit("model needs --vae and --model")
-        build_model(out, a.repo, a.vae, a.model, lic, a.report, a.samples)
+        build_model(out, a.repo, a.vae, a.model, lic, a.report, a.samples, a.report_base, a.dataset_repo,
+                    a.space_repo, a.author)
     elif a.kind == "dataset":
         build_dataset(out, lic, a.clips)
     else:
