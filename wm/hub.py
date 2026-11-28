@@ -216,7 +216,8 @@ game says it happens. *Picture intact*: the share of a 20-second free-play dream
 
 ```bibtex
 @misc{{meloryn2026,
-  title  = {{Meloryn: Learning to Dream a 2D Platformer with a Small Action-Conditioned World Model}},
+  title  = {{Meloryn: a platformer dreamed by a neural network}},
+  note   = {{Personal project}},
 {bib_author}  year   = {{2026}},
   url    = {{https://huggingface.co/{repo}}}
 }}
