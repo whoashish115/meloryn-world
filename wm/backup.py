@@ -12,7 +12,7 @@ import os
 import shutil
 import time
 
-REPO = os.environ.get("WM_BACKUP_REPO", "meloryn-training")
+REPO = os.environ.get("WM_BACKUP_REPO", "Meloryn-Training")
 
 
 def main():

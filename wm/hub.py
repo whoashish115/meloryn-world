@@ -1,8 +1,8 @@
 """Build (and only with --push, upload) the Hugging Face model, dataset and Space.
 
-    python -m wm.hub model   --repo USER/meloryn-world --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
-    python -m wm.hub dataset --repo USER/meloryn-clips --clips 200
-    python -m wm.hub space   --repo USER/meloryn-demo  --model-repo USER/meloryn-world
+    python -m wm.hub model   --repo USER/Meloryn-180M --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
+    python -m wm.hub dataset --repo USER/Meloryn-Clips --clips 200
+    python -m wm.hub space   --repo USER/Meloryn      --model-repo USER/Meloryn-180M
 
 Without --push this only writes a folder under release/ for you to look at. With --push the repo is created
 PRIVATE unless you add --public, and --license is required. Log in first with: hf auth login
@@ -287,7 +287,7 @@ def load_play(device, model=None, vae=None, repo=None):
         v, m = load_release(repo if os.path.isdir(repo) else snapshot_download(repo), device)
         return v.eval().requires_grad_(False), m
     if not (model and vae):
-        raise SystemExit("give --model and --vae, or --repo USER/meloryn-world")
+        raise SystemExit("give --model and --vae, or --repo USER/Meloryn-180M")
     from wm.evaluate import load_model
     from wm.vae import vae_from_ckpt
     return vae_from_ckpt(torch.load(vae, map_location="cpu")).to(device), load_model(model, device)
@@ -330,18 +330,32 @@ def build_space(out, model_repo, license_):
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
 title: Meloryn
-emoji: 🌙
-colorFrom: indigo
-colorTo: pink
+emoji: 🌸
+colorFrom: purple
+colorTo: purple
 sdk: gradio
 sdk_version: {gradio.__version__}
 app_file: app.py
 license: {license_}
+short_description: A platformer dreamed by a neural network
 models: [{model_repo}]
 ---
 
-Play clips of Meloryn, an original 2D platformer, and compare them with the world model's dream of the same inputs.
-The dream needs weights in `{model_repo}` (Space variable `MODEL_REPO`); without them only the real game is shown.
+# Meloryn
+
+An original 2D platformer, dreamed frame by frame by a 180M-parameter world model. Pick a level and the buttons the
+player presses, and the Space shows the real game next to the model's dream of the same inputs.
+
+- **What the model does:** it looks at its last 31 frames (about 1.5 s) and the button being pressed, and draws the next
+  frame. No game engine runs while it dreams.
+- **Drawing steps:** how many times each frame is refined. 2 keeps the world full; 1 is faster but the road empties out.
+- **Speed:** this Space draws the frames in one go after you press Dream. The full player in the model repo runs at
+  about 10 frames per second on an RTX 3050.
+
+Weights, code, results and the full write-up: [{model_repo}](https://huggingface.co/{model_repo}).
+
+The dream loads the weights from `{model_repo}` (variable `MODEL_REPO`). While that repo is private, add a read token
+as the Space secret `HF_TOKEN`; without weights only the real game is shown.
 """)
     _write(f"{out}/model_repo.txt", model_repo)
     return out

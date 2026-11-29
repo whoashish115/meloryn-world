@@ -163,9 +163,9 @@ across restarts. No code, git or machine details are sent. Use a key you can rev
 add `--push --license <id>` to upload it privately, and `--public` when you are ready:
 
 ```powershell
-.\.venv\Scripts\python -m wm.hub model   --repo USER/meloryn-world --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
-.\.venv\Scripts\python -m wm.hub dataset --repo USER/meloryn-clips --clips 200
-.\.venv\Scripts\python -m wm.hub space   --repo USER/meloryn-demo --model-repo USER/meloryn-world
+.\.venv\Scripts\python -m wm.hub model   --repo USER/Meloryn-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
+.\.venv\Scripts\python -m wm.hub dataset --repo USER/Meloryn-Clips --clips 200
+.\.venv\Scripts\python -m wm.hub space   --repo USER/Meloryn     --model-repo USER/Meloryn-180M
 ```
 
 The Space (`play/hf_space.py`) shows the real game next to the model's dream of the same inputs. Try it here first:
