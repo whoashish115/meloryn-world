@@ -331,8 +331,8 @@ def build_space(out, model_repo, license_):
     _write(f"{out}/README.md", f"""---
 title: Meloryn
 emoji: 🌸
-colorFrom: purple
-colorTo: purple
+colorFrom: indigo
+colorTo: indigo
 sdk: gradio
 sdk_version: {gradio.__version__}
 app_file: app.py
