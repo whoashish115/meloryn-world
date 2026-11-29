@@ -329,7 +329,7 @@ def build_space(out, model_repo, license_):
     shutil.copy(os.path.join(ROOT, "play", "dream", "media", "art", "head.png"), f"{out}/head.png")    # logo and tab icon
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
-title: Meloryn
+title: Meloryn World
 emoji: 🌸
 colorFrom: indigo
 colorTo: indigo
@@ -341,7 +341,7 @@ short_description: A platformer dreamed by a neural network
 models: [{model_repo}]
 ---
 
-# Meloryn
+# Meloryn World
 
 An original 2D platformer, dreamed frame by frame by a 180M-parameter world model. Pick a level and the buttons the
 player presses, and the Space shows the real game next to the model's dream of the same inputs.
