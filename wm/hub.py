@@ -118,7 +118,7 @@ played inside the network: no engine, no levels, no physics.
 | Memory | {ctx} frames ({ctx / 20:.2f} s) |
 | Tokens per frame | {tokens} (one per {256 // (cfg["lat_w"] // cfg["patch"])}×{256 // (cfg["lat_w"] // cfg["patch"])} pixels) |
 | Play speed | about 10 frames/s on an RTX 3050 (6 GB) with 2 drawing steps (the game runs at 20) |
-| Training | about 38 H100-equivalent hours on one rented GPU, 47M frames |
+| Training | about 38 H100-equivalent hours (about $110 at RunPod's $2.89 per H100-hour), 47M frames |
 
 ## Results
 
@@ -192,7 +192,8 @@ Two phases on the same weights: **coarse**, one token per 16×16 pixels and 15 f
 weights are **grown** (`wm/grow.py`) to one token per 8×8 pixels and 31 frames of memory, and trained to step 183,057
 with a learning-rate cool-down. From a few hours into each phase, 30% of the steps start from the model's own dreamed
 frames, so errors do not pile up in play. AdamW (β = 0.9, 0.99, weight decay 0.01), bf16, EMA 0.9999; batch 64 × 16
-frames (coarse) and 8 × 32 frames (fine). About 38 H100-equivalent hours in all, 29 of them on the world model.
+frames (coarse) and 8 × 32 frames (fine). About 38 H100-equivalent hours in all (about $110 at RunPod's $2.89 per H100-hour), 29 of them (about $84) on the world
+model.
 
 `runpod.ps1` reproduces the run on one RunPod H100: it creates the pod, trains the tokenizer, both phases and the
 evaluation, backs up to a private Hugging Face repo and deletes the pod at the end.

@@ -55,7 +55,8 @@ reports it (`hero_acc_4@1steps`, `@2steps`, `@4steps`).
 
 ## Results (final, 27 Nov 2026)
 
-Trained online on one rented GPU, about 38 H100-equivalent hours in all, 29 of them on the world model: the coarse phase
+Trained online on one rented GPU: about 38 H100-equivalent hours in all (about $110 at RunPod's $2.89 per H100-hour), 29 of them
+(about $84) on the world model: the coarse phase
 to step 47,445, then the fine phase to step 183,057 (about 47 million frames). From `runs/*/eval/report.json`; drawing with 1 step unless noted.
 
 | | Coarse (`base`) | Fine (`sharp`, final) |
@@ -79,7 +80,7 @@ tests had flattened.
 
 ## How it was trained
 
-Online, on one rented GPU, in about 38 H100-equivalent hours: the tokenizer first, then the coarse model, then the fine
+Online, on one rented GPU, in about 38 H100-equivalent hours (about $110 at RunPod's $2.89 per H100-hour): the tokenizer first, then the coarse model, then the fine
 model grown from it for most of the time, ending with a learning-rate cool-down, then evaluation and a verified backup to
 a private Hugging Face repo. From a few hours into each phase, 30% of the steps start from the model's own dreamed frames, so
 errors do not pile up in play (`dream_history`); the hourly benchmark measures it (`long_test`: 8 s of free play).

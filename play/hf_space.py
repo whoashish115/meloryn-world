@@ -113,20 +113,18 @@ def dream(seed, preset, n_frames, steps):
     return gif(frames), f"Left: real game. Right: dream. {n} frames in {dt:.1f} s ({n / dt:.2f} frames/s on {device})."
 
 
-# ---- the page: a game screen on top, one line of controls under it, in the violet of the Meloryn site -------------
-BRAND = "#5654c4"          # violet, the site's accent
-BRAND_LIGHT = "#a39df7"    # the same on dark pages
-GRADIENT = "linear-gradient(100deg, #8f89ee 0%, #5654c4 55%, #3b3a8a 100%)"           # light to dark violet
-GRADIENT_HOVER = "linear-gradient(100deg, #7c79dd 0%, #4846a8 55%, #2e2d6b 100%)"
-VIOLET = gr.themes.Color(c50="#ecebfa", c100="#dddcf6", c200="#c4c2ef", c300="#a39df7", c400="#7c79dd", c500="#5654c4",
-                         c600="#4846a8", c700="#3b3a8a", c800="#2e2d6b", c900="#24233a", c950="#1d1c2e", name="meloryn_violet")
+# ---- the page: a game screen on top, one line of controls under it, in saturated indigo -----------------------
+BRAND = "#4f46e5"          # indigo-600
+BRAND_LIGHT = "#818cf8"    # indigo-400: the same, readable on dark pages
+GRADIENT = "linear-gradient(100deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%)"           # indigo 500 to 700
+GRADIENT_HOVER = "linear-gradient(100deg, #4f46e5 0%, #4338ca 50%, #3730a3 100%)"
 _logo = os.path.join(HERE, "head.png")
 if not os.path.exists(_logo):                                   # in the repository the art sits next to the page
     _logo = os.path.join(HERE, "dream", "media", "art", "head.png")
 LOGO = "data:image/png;base64," + base64.b64encode(open(_logo, "rb").read()).decode() if os.path.exists(_logo) else ""
 
-THEME = gr.themes.Soft(
-    primary_hue=VIOLET, secondary_hue=VIOLET, neutral_hue="zinc", text_size=gr.themes.sizes.text_md,
+THEME = gr.themes.Soft(                                          # Soft's own rounded corners
+    primary_hue="indigo", secondary_hue="indigo", neutral_hue="zinc", text_size=gr.themes.sizes.text_md,
     spacing_size=gr.themes.sizes.spacing_sm,
     font=[gr.themes.GoogleFont("Nunito"), "Segoe UI", "system-ui", "sans-serif"],
     font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "monospace"],
@@ -135,6 +133,18 @@ THEME = gr.themes.Soft(
     button_primary_background_fill_dark=GRADIENT, button_primary_background_fill_hover_dark=GRADIENT_HOVER,
     button_primary_text_color="#ffffff", button_primary_text_color_dark="#ffffff",
     slider_color=BRAND, slider_color_dark=BRAND_LIGHT, checkbox_background_color_selected=BRAND, color_accent=BRAND,
+    block_title_background_fill=BRAND, block_title_background_fill_dark="#6366f1",
+    block_title_text_color="#ffffff", block_title_text_color_dark="#ffffff", block_title_text_weight="700",
+    block_label_background_fill=BRAND, block_label_background_fill_dark="#6366f1",
+    block_label_text_color="#ffffff", block_label_text_color_dark="#ffffff",
+    button_secondary_background_fill="#e0e7ff", button_secondary_background_fill_dark="#312e81",
+    button_secondary_background_fill_hover="#c7d2fe", button_secondary_background_fill_hover_dark="#3730a3",
+    button_secondary_text_color=BRAND, button_secondary_text_color_dark="#ffffff",
+    body_text_color_subdued="#52525b", body_text_color_subdued_dark="#a1a1aa",          # less faded grey text
+    # light mode: an indigo-tinted page with white panels, not a plain white sheet
+    body_background_fill="#eef2ff", background_fill_primary="#ffffff", background_fill_secondary="#f5f7ff",
+    block_background_fill="#ffffff", block_border_color="#c7d2fe", block_border_width="1px",
+    input_background_fill="#ffffff", input_border_color="#c7d2fe",
 )
 HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">'
 PIXEL = '"Pixelify Sans", monospace'
@@ -142,27 +152,23 @@ PIXEL = '"Pixelify Sans", monospace'
 CSS = f"""
 .gradio-container {{max-width: 1040px !important; margin: 0 auto !important}}
 .html-container {{padding: 0 !important}}
-#mh-top {{display: flex; align-items: center; gap: 14px; margin: 4px 0 2px}}
+#mh-top {{text-align: center; margin: 6px 0 4px}}
+#mh-top .mh-row {{display: flex; align-items: center; justify-content: center; gap: 12px}}
 #mh-top img {{flex: none; width: 48px; height: 45px; image-rendering: pixelated}}
 #mh-top h1 {{font-family: {PIXEL}; font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0; color: {BRAND}}}
 .dark #mh-top h1 {{color: {BRAND_LIGHT}}}
-#mh-top p {{margin: 3px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
-#mh-screen {{border: 3px solid #3b3a8a; border-radius: 14px; overflow: hidden; background: #1d1c2e}}
+#mh-top p {{margin: 4px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
+#mh-screen {{border: 3px solid #4338ca; border-radius: 12px; overflow: hidden; background: #1e1b4b}}
 #mh-screen img {{width: 100%; height: auto; object-fit: contain; image-rendering: pixelated}}
 #mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.25rem; font-weight: 600; min-height: 44px}}
 #mh-go {{border: none}}
 .mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
-.mh-stats {{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px}}
-.mh-stat {{padding: 8px 12px; border: 1px solid var(--border-color-primary); border-radius: 10px; background: var(--background-fill-primary)}}
-.mh-stat b {{display: block; font-family: {PIXEL}; font-size: 1.45rem; line-height: 1.15; color: {BRAND}}}
-.dark .mh-stat b {{color: {BRAND_LIGHT}}}
-.mh-stat span {{font-size: .82rem; line-height: 1.25; color: var(--body-text-color-subdued)}}
 button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
 #mh-about, #mh-about p, #mh-about li {{font-size: 14px !important; line-height: 1.5 !important}}
 #mh-about p {{margin: 0 0 6px !important}}
 label span, .block-info, .block-title {{font-size: 13px}}
+button.reset-button, .reset-button {{display: none !important}}                  /* the slider's reset arrow */
 @media (max-width: 720px) {{
-  .mh-stats {{grid-template-columns: repeat(2, minmax(0, 1fr))}}
   #mh-top h1 {{font-size: 2.2rem}}
 }}
 """
@@ -175,8 +181,6 @@ FOLLOW_DEVICE_THEME = """
   dark.addEventListener("change", apply);
 }
 """
-STATS = [("180M", "parameters, one diffusion transformer"), ("31 frames", "of memory, about 1.5 s"),
-         ("99.6%", "Lumi drawn right one frame ahead"), ("99.0%", "pixels right eight frames ahead")]
 ABOUT = """
 Meloryn is an original 2D platformer (heroine Lumi, eight worlds) and a world model that learned to *be* the game:
 given its last 31 frames and the buttons being pressed, it draws the next frame. No game engine runs while it dreams.
@@ -202,20 +206,20 @@ def on_real(seed):
 
 
 with gr.Blocks(title="Meloryn", fill_width=True) as demo:
-    gr.HTML(f"<div id='mh-top'>{f'<img src={chr(39)}{LOGO}{chr(39)} alt={chr(39)}{chr(39)}>' if LOGO else ''}<div><h1>Meloryn</h1>"
-            "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div></div>")
+    logo = f"<img src='{LOGO}' alt=''>" if LOGO else ""
+    gr.HTML(f"<div id='mh-top'><div class='mh-row'>{logo}<h1>Meloryn</h1></div>"
+            "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div>")
     screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False)
     now = gr.HTML(status("Loading a clip of the real game…"))
-    with gr.Row(equal_height=True):                    # every setting on one line; it wraps on narrow screens
-        seed = gr.Number(1, label="Level", precision=0, minimum=0, min_width=90, scale=1)
-        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=150, scale=2)
-        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=180, scale=3)
-        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=110, scale=1)
+    with gr.Row(equal_height=True):                    # two settings per line, the same widths in both lines
+        seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=160)
+        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=160)
+    with gr.Row(equal_height=True):
+        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=160)
+        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=160)
     with gr.Row():
         go = gr.Button("Dream", elem_id="mh-go", variant="primary", scale=3, min_width=160)
         real = gr.Button("Real game", elem_id="mh-real", variant="secondary", scale=1, min_width=140)
-    gr.HTML("<div class='mh-stats'>" + "".join(f"<div class='mh-stat'><b>{v}</b><span>{t}</span></div>" for v, t in STATS)
-            + "</div>")
     with gr.Accordion("How it works", open=False):
         gr.Markdown(ABOUT, elem_id="mh-about")
     go.click(on_dream, [seed, preset, n_frames, steps], [screen, now])
