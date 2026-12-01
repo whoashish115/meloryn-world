@@ -141,16 +141,25 @@ THEME = gr.themes.Soft(                                          # Soft's own ro
     button_secondary_background_fill_hover="#c7d2fe", button_secondary_background_fill_hover_dark="#3730a3",
     button_secondary_text_color=BRAND, button_secondary_text_color_dark="#ffffff",
     body_text_color_subdued="#52525b", body_text_color_subdued_dark="#a1a1aa",          # less faded grey text
-    # light mode: an indigo-tinted page with white panels, not a plain white sheet
-    body_background_fill="#eef2ff", background_fill_primary="#ffffff", background_fill_secondary="#f5f7ff",
-    block_background_fill="#ffffff", block_border_color="#c7d2fe", block_border_width="1px",
-    input_background_fill="#ffffff", input_border_color="#c7d2fe",
+    # almost neutral, with a hint of indigo; no borders anywhere: panels and fields stand out by their fill alone
+    body_background_fill="#f5f5f9", body_background_fill_dark="#111114",
+    background_fill_primary="#ffffff", background_fill_primary_dark="#1a1a1f",
+    background_fill_secondary="#f0f0f5", background_fill_secondary_dark="#202026",
+    block_background_fill="#ffffff", block_background_fill_dark="#1a1a1f",
+    block_border_width="0px", block_border_width_dark="0px", block_shadow="none", block_shadow_dark="none",
+    panel_border_width="0px", panel_border_width_dark="0px",
+    input_background_fill="#f0f0f5", input_background_fill_dark="#24242b",
+    input_border_width="0px", input_border_width_dark="0px",
+    button_secondary_border_color="transparent", button_secondary_border_color_dark="transparent",
+    button_primary_border_color="transparent", button_primary_border_color_dark="transparent",
 )
 HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">'
 PIXEL = '"Pixelify Sans", monospace'
 # the pixel font draws small, so everything set in it is a size larger than the text around it
 CSS = f"""
-.gradio-container {{max-width: 1040px !important; margin: 0 auto !important}}
+.gradio-container {{width: 100% !important; max-width: 1000px !important; margin: 0 auto !important; padding: 0 !important}}
+.gradio-container .main, .gradio-container .wrap, .gradio-container .contain {{max-width: none !important; padding-left: 0 !important; padding-right: 0 !important}}
+@media (max-width: 720px) {{ .gradio-container {{padding: 0 10px !important}} }}
 .html-container {{padding: 0 !important}}
 #mh-top {{text-align: center; margin: 6px 0 4px}}
 #mh-top .mh-row {{display: flex; align-items: center; justify-content: center; gap: 12px}}
@@ -158,7 +167,7 @@ CSS = f"""
 #mh-top h1 {{font-family: {PIXEL}; font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0; color: {BRAND}}}
 .dark #mh-top h1 {{color: {BRAND_LIGHT}}}
 #mh-top p {{margin: 4px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
-#mh-screen {{border: 3px solid #4338ca; border-radius: 12px; overflow: hidden; background: #1e1b4b}}
+#mh-screen {{border: none !important; border-radius: 12px; overflow: hidden; background: #18181b}}
 #mh-screen img {{width: 100%; height: auto; object-fit: contain; image-rendering: pixelated}}
 #mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.25rem; font-weight: 600; min-height: 44px}}
 #mh-go {{border: none}}
