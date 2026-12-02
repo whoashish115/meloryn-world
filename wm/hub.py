@@ -118,7 +118,7 @@ played inside the network: no engine, no levels, no physics.
 | Memory | {ctx} frames ({ctx / 20:.2f} s) |
 | Tokens per frame | {tokens} (one per {256 // (cfg["lat_w"] // cfg["patch"])}×{256 // (cfg["lat_w"] // cfg["patch"])} pixels) |
 | Play speed | about 10 frames/s on an RTX 3050 (6 GB) with 2 drawing steps (the game runs at 20) |
-| Training | about 38 H100-equivalent hours (about $110 at RunPod's $2.89 per H100-hour), 47M frames |
+| Training | about 38 H100-equivalent hours (about $110 at RunPod's $2.89 per H100-hour), 95M frames in all |
 
 ## Results
 
@@ -162,7 +162,7 @@ vae, model = load_release(".")          # tokenizer and world model, ready for w
 | `config.json` | both configurations |
 | `eval/` | the raw evaluation reports of the final and the coarse model |
 | `samples/` | real game (top) against the model's dream (bottom) in all eight worlds |
-| `game/` | the real game: numpy, headless, about 4,000 frames/s per CPU core, plus the scripted players |
+| `game/` | the real game: numpy, headless, about 3,400 frames/s on one CPU core, plus the scripted players |
 | `wm/` | tokenizer, diffusion transformer, training, evaluation, fast play |
 | `play/` | play in a window, in a browser, or as a Space |
 | `runpod.ps1`, `runpod/` | the whole training run on one RunPod H100, start to finish |
@@ -210,7 +210,8 @@ game says it happens. *Picture intact*: the share of a 20-second free-play dream
 
 - The memory is {ctx} frames ({ctx / 20:.1f} s). Beyond it the dream drifts (87% of pixels right 32 frames ahead), and
   scrolling back can show a different level.
-- In free play it rarely draws the heart pick-ups, and the score counter can drift.
+- In free play with 2 drawing steps it draws heart pick-ups about half as often as the real game, and the score
+  counter can drift.
 - It only models Meloryn, an environment that is simple by design.
 
 ## Citation

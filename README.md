@@ -6,7 +6,7 @@ After training, `play/play_wm.py` lets you play a level where **every frame is d
 from your keyboard input — no game engine involved.
 
 ```
-game/          the real game (numpy, headless, ~4,000 frames/s per CPU core) + scripted player
+game/          the real game (numpy, headless, about 3,400 frames/s on one CPU core) + scripted player
 wm/            the world model: tokenizer, diffusion transformer, training, evaluation
 runpod.ps1     train on one rented H100 (RunPod)    runpod/   what runs on the pod (training, live view)
 play/          play_game.py: the real game · play_wm.py: the dream in a window (any NVIDIA GPU)
@@ -37,9 +37,9 @@ The project website lives in `..\meloryn-site` (Next.js; `npm run dev` there).
 
 ## Two phases, one 180M model
 
-1. **Coarse** (`base`): one token per 16x16 pixels, 16 frames (0.8 s) of memory. Learns physics and controls cheaply and is
+1. **Coarse** (`base`): one token per 16x16 pixels, 15 frames (0.75 s) of memory. Learns physics and controls cheaply and is
    the fast version.
-2. **Fine** (`sharp`): the same weights grown to one token per 8x8 pixels (`wm/grow.py`) with 32 frames (1.6 s) of memory;
+2. **Fine** (`sharp`): the same weights grown to one token per 8x8 pixels (`wm/grow.py`) with 31 frames (1.55 s) of memory;
    Lumi's 24-frame invulnerability fits inside it.
 
 Frames per second on an **RTX 3050 (6 GB)**, decoding included, measured with untrained weights (speed does not depend on
@@ -74,8 +74,8 @@ real game under the same keys, 1 step drew 0.25 motes per picture and no new mon
 flowers and monsters coming as in the game, 3 steps 4.1 but its floor broke up after 20 s. Mixing 1- and 2-step frames
 did not help (0.25). On an RTX 3050 the player runs at 15.2 / 10.5 / 7.9 frames/s with 1 / 2 / 3 steps (the game: 20).
 
-Weak points: 32 frames (1.6 s) ahead it drifts to 87%, beyond what fits in its memory; in free play it rarely draws the
-heart pick-ups (0 per picture, real 0.29); the score counter can drift. No further training is planned: the last hourly
+Weak points: 32 frames (1.6 s) ahead it drifts to 87%, beyond what fits in its memory; in free play with 2 drawing steps it
+draws heart pick-ups about half as often as the real game (0.14 against 0.29 per picture); the score counter can drift. No further training is planned: the last hourly
 tests had flattened.
 
 ## How it was trained
