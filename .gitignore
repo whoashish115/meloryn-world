@@ -12,3 +12,4 @@ wandb/
 .gradio/
 node_modules/
 runpod_out/
+play/space_clips/

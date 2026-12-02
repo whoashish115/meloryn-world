@@ -328,6 +328,11 @@ def build_space(out, model_repo, license_):
     _copy_code(out)
     shutil.copy(os.path.join(ROOT, "play", "hf_space.py"), f"{out}/app.py")
     shutil.copy(os.path.join(ROOT, "play", "dream", "media", "art", "head.png"), f"{out}/head.png")    # logo and tab icon
+    clips = os.path.join(ROOT, "play", "space_clips")                     # made by play/space_clips.py on a GPU
+    if os.path.isfile(os.path.join(clips, "clips.json")):
+        shutil.copytree(clips, f"{out}/space_clips")
+    else:
+        print("no play/space_clips yet: the Space will only show the real game until you run play/space_clips.py")
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
 title: Meloryn World
