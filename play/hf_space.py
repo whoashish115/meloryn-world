@@ -163,8 +163,8 @@ CSS = f"""
 /* only the page's own wrappers lose their padding, never the inside of a field */
 .gradio-container > main, .gradio-container > main > .wrap, .gradio-container > main > .wrap > .contain {{max-width: none !important; padding-left: 0 !important; padding-right: 0 !important}}
 /* every field the same: one height, 12 px from the left edge, the same text */
-.mh-controls input[type=number], .mh-controls .wrap {{min-height: 40px !important; padding: 0 12px !important; box-sizing: border-box}}
-.mh-controls .wrap .wrap-inner, .mh-controls .wrap input {{padding: 0 !important; margin: 0 !important}}
+.mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]) {{min-height: 40px !important; padding: 0 12px !important; box-sizing: border-box}}
+.mh-controls .wrap:has(input[role=combobox]) .wrap-inner, .mh-controls .wrap:has(input[role=combobox]) .secondary-wrap, .mh-controls input[role=combobox] {{padding: 0 !important; margin: 0 !important; min-height: 38px}}
 .mh-controls input {{font-size: 14px !important; color: var(--body-text-color) !important}}
 .html-container {{padding: 0 !important}}
 #mh-top {{text-align: center; margin: 6px 0 4px}}
@@ -173,7 +173,9 @@ CSS = f"""
 #mh-top h1 {{font-family: {PIXEL}; font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0; color: {BRAND}}}
 .dark #mh-top h1 {{color: {BRAND_LIGHT}}}
 #mh-top p {{margin: 4px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
-#mh-screen {{border: none !important; border-radius: 12px; overflow: hidden; background: #e7e7ee}}
+#mh-screen {{border: none !important; border-radius: 6px; overflow: hidden; background: #e7e7ee}}
+/* one corner radius for everything: the same 6 px as the buttons */
+.gradio-container .block, .gradio-container .form, .mh-controls, .mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]), .gradio-container button {{border-radius: 6px !important}}
 .dark #mh-screen {{background: #18181b}}
 /* one height for both: as tall as the real|dream pair, so a frame is always shown at the same size */
 #mh-screen {{aspect-ratio: 516 / 144; height: auto !important}}
