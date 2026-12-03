@@ -162,10 +162,27 @@ CSS = f"""
 .gradio-container {{width: 100% !important; max-width: 1000px !important; margin: 0 auto !important; padding: 0 16px !important}}
 /* only the page's own wrappers lose their padding, never the inside of a field */
 .gradio-container > main, .gradio-container > main > .wrap, .gradio-container > main > .wrap > .contain {{max-width: none !important; padding-left: 0 !important; padding-right: 0 !important}}
-/* every field the same: one height, 12 px from the left edge, the same text */
-.mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]) {{min-height: 40px !important; padding: 0 12px !important; box-sizing: border-box}}
-.mh-controls .wrap:has(input[role=combobox]) .wrap-inner, .mh-controls .wrap:has(input[role=combobox]) .secondary-wrap, .mh-controls input[role=combobox] {{padding: 0 !important; margin: 0 !important; min-height: 38px}}
-.mh-controls input {{font-size: 14px !important; color: var(--body-text-color) !important}}
+/* the controls: two tidy lines, no cards. A plain label above each 40 px field; the buttons sit level with the fields */
+.mh-line {{display: grid !important; grid-template-columns: 2fr 3fr 2fr; align-items: end !important; gap: 14px !important; background: transparent !important}}
+.mh-line > .form {{display: contents !important}}            /* its fields become cells of the same grid in both lines */
+.mh-line > * {{min-width: 0 !important; width: auto !important}}
+@media (max-width: 640px) {{ .mh-line {{grid-template-columns: 1fr 1fr}} .mh-line > button {{grid-column: 1 / -1}} }}
+.mh-line .form, .mh-line .block {{background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important}}
+.mh-line .block, .mh-line .block > div {{gap: 0 !important}}                 /* label to field: the label's own 6 px, in every control */
+.mh-line [data-testid=block-info] {{background: none !important; color: {BRAND} !important; padding: 0 !important; margin: 0 0 6px !important; font-size: 13px !important; font-weight: 700 !important}}
+.dark .mh-line [data-testid=block-info] {{color: {BRAND_LIGHT} !important}}
+.mh-line input[type=number], .mh-line .wrap:has(input[role=combobox]) {{height: 40px !important; min-height: 40px !important; padding: 0 12px !important; box-sizing: border-box;
+  background: #ececf3 !important; border: none !important; border-radius: 6px !important}}
+.dark .mh-line input[type=number] {{background: #24242b !important}}
+.dark .mh-line .wrap:has(input[role=combobox]) {{background: #24242b !important}}       /* one selector per dark rule: Gradio mis-scopes lists */
+.mh-line .wrap:has(input[role=combobox]) .wrap-inner, .mh-line .wrap:has(input[role=combobox]) .secondary-wrap, .mh-line input[role=combobox] {{padding: 0 !important; margin: 0 !important; background: transparent !important}}
+.mh-line input {{font-size: 14px !important; color: var(--body-text-color) !important}}
+.mh-line input[role=combobox] {{min-width: 0 !important; text-overflow: ellipsis; overflow: hidden}}
+.mh-line .wrap:has(input[role=combobox]) .secondary-wrap {{min-width: 0 !important; gap: 6px}}
+#mh-frames input[type=number], #mh-frames .tab-like-container {{display: none !important}}     /* only the slider, no number box */
+#mh-frames .head {{margin-bottom: 0 !important}}
+#mh-frames .slider_input_container {{min-height: 40px; align-items: center}}
+#mh-go, #mh-real {{height: 40px !important; min-height: 40px !important; flex: none; align-self: flex-end}}
 .html-container {{padding: 0 !important}}
 #mh-top {{text-align: center; margin: 22px 0 18px}}
 #mh-top .mh-row {{display: flex; align-items: center; justify-content: center; gap: 12px}}
@@ -175,22 +192,14 @@ CSS = f"""
 #mh-top p {{margin: 10px 0 0; font-size: .95rem; line-height: 1.4; color: var(--body-text-color-subdued)}}
 #mh-screen {{border: none !important; border-radius: 0 !important; overflow: hidden; background: #e7e7ee}}
 /* one corner radius for everything: the same 6 px as the buttons */
-.gradio-container .block:not(#mh-screen), .gradio-container .form, .mh-controls, .mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]), .gradio-container button {{border-radius: 6px !important}}
+.gradio-container .block:not(#mh-screen), .gradio-container button {{border-radius: 6px !important}}
 .dark #mh-screen {{background: #18181b}}
 /* one height for both: as tall as the real|dream pair, so a frame is always shown at the same size */
 #mh-screen {{aspect-ratio: 516 / 144; height: auto !important}}
 #mh-screen > div, #mh-screen .image-container, #mh-screen .image-frame, #mh-screen button {{height: 100% !important}}
 #mh-screen img {{object-fit: contain !important; width: 100% !important; height: 100% !important}}
 #mh-screen img {{image-rendering: pixelated}}
-#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.1rem; font-weight: 600; min-height: 44px; padding-top: 0; padding-bottom: 0}}
-/* the two buttons keep their own height, stacked at the top of their column */
-#mh-actions {{justify-content: flex-start; gap: 10px}}
-#mh-settings {{gap: 10px !important}}
-#mh-actions button {{height: 44px !important; flex: none !important}}
-/* each setting its own card, with space between: no shared panel behind a row */
-.mh-controls, .mh-controls > .form, .mh-controls .form {{background: transparent !important; border: none !important; box-shadow: none !important; gap: 10px !important}}
-.mh-controls .block {{background: #fafaff !important; border-radius: 6px !important}}
-.dark .mh-controls .block {{background: #1c1c22 !important}}
+#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.1rem; font-weight: 600; padding-top: 0; padding-bottom: 0}}
 #mh-go {{border: none}}
 .mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
 button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
@@ -259,17 +268,14 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
             "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div>")
     screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False, buttons=[])   # no icons over the score
     now = gr.HTML(status("Loading a clip…"))
-    with gr.Row(equal_height=True):                    # the four settings on the left, the two buttons on the right
-        with gr.Column(scale=3, min_width=320, elem_id="mh-settings"):
-            with gr.Row(equal_height=True, elem_classes="mh-controls"):
-                seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=150)
-                preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=150)
-            with gr.Row(equal_height=True, elem_classes="mh-controls"):
-                n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=150)
-                steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=150)
-        with gr.Column(scale=1, min_width=180, elem_id="mh-actions"):
-            go = gr.Button("Dream", elem_id="mh-go", variant="primary")
-            real = gr.Button("Random world", elem_id="mh-real", variant="secondary")
+    with gr.Row(elem_classes="mh-line"):                # line 1: where and what, then Dream
+        seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=140, scale=2)
+        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=160, scale=3)
+        go = gr.Button("Dream", elem_id="mh-go", variant="primary", min_width=150, scale=2)
+    with gr.Row(elem_classes="mh-line"):                # line 2: how much, then a ready-made clip
+        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=140, scale=2, elem_id="mh-frames")
+        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=160, scale=3)
+        real = gr.Button("Random world", elem_id="mh-real", variant="secondary", min_width=150, scale=2)
     with gr.Accordion("How it works", open=False):
         gr.Markdown(ABOUT, elem_id="mh-about")
     go.click(on_dream, [seed, preset, n_frames, steps], [screen, now], show_progress_on=[screen])    # one timer only
