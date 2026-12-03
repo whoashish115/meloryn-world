@@ -183,10 +183,14 @@ CSS = f"""
 #mh-screen img {{object-fit: contain !important; width: 100% !important; height: 100% !important}}
 #mh-screen img {{image-rendering: pixelated}}
 #mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.1rem; font-weight: 600; min-height: 44px; padding-top: 0; padding-bottom: 0}}
-/* the two buttons share the height of the settings beside them */
-#mh-actions {{justify-content: stretch; gap: 8px}}
-#mh-actions > * {{flex: 1 1 0 !important}}
-#mh-actions button {{height: 100% !important}}
+/* the two buttons keep their own height, stacked at the top of their column */
+#mh-actions {{justify-content: flex-start; gap: 10px}}
+#mh-settings {{gap: 10px !important}}
+#mh-actions button {{height: 44px !important; flex: none !important}}
+/* each setting its own card, with space between: no shared panel behind a row */
+.mh-controls, .mh-controls > .form, .mh-controls .form {{background: transparent !important; border: none !important; box-shadow: none !important; gap: 10px !important}}
+.mh-controls .block {{background: #fafaff !important; border-radius: 6px !important}}
+.dark .mh-controls .block {{background: #1c1c22 !important}}
 #mh-go {{border: none}}
 .mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
 button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
@@ -256,7 +260,7 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
     screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False, buttons=[])   # no icons over the score
     now = gr.HTML(status("Loading a clip…"))
     with gr.Row(equal_height=True):                    # the four settings on the left, the two buttons on the right
-        with gr.Column(scale=3, min_width=320):
+        with gr.Column(scale=3, min_width=320, elem_id="mh-settings"):
             with gr.Row(equal_height=True, elem_classes="mh-controls"):
                 seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=150)
                 preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=150)
