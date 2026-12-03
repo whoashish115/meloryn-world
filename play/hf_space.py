@@ -167,22 +167,26 @@ CSS = f"""
 .mh-controls .wrap:has(input[role=combobox]) .wrap-inner, .mh-controls .wrap:has(input[role=combobox]) .secondary-wrap, .mh-controls input[role=combobox] {{padding: 0 !important; margin: 0 !important; min-height: 38px}}
 .mh-controls input {{font-size: 14px !important; color: var(--body-text-color) !important}}
 .html-container {{padding: 0 !important}}
-#mh-top {{text-align: center; margin: 6px 0 4px}}
+#mh-top {{text-align: center; margin: 22px 0 18px}}
 #mh-top .mh-row {{display: flex; align-items: center; justify-content: center; gap: 12px}}
 #mh-top img {{flex: none; width: 48px; height: 45px; image-rendering: pixelated}}
 #mh-top h1 {{font-family: {PIXEL}; font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0; color: {BRAND}}}
 .dark #mh-top h1 {{color: {BRAND_LIGHT}}}
-#mh-top p {{margin: 4px 0 0; font-size: .95rem; line-height: 1.3; color: var(--body-text-color-subdued)}}
-#mh-screen {{border: none !important; border-radius: 6px; overflow: hidden; background: #e7e7ee}}
+#mh-top p {{margin: 10px 0 0; font-size: .95rem; line-height: 1.4; color: var(--body-text-color-subdued)}}
+#mh-screen {{border: none !important; border-radius: 0 !important; overflow: hidden; background: #e7e7ee}}
 /* one corner radius for everything: the same 6 px as the buttons */
-.gradio-container .block, .gradio-container .form, .mh-controls, .mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]), .gradio-container button {{border-radius: 6px !important}}
+.gradio-container .block:not(#mh-screen), .gradio-container .form, .mh-controls, .mh-controls input[type=number], .mh-controls .wrap:has(input[role=combobox]), .gradio-container button {{border-radius: 6px !important}}
 .dark #mh-screen {{background: #18181b}}
 /* one height for both: as tall as the real|dream pair, so a frame is always shown at the same size */
 #mh-screen {{aspect-ratio: 516 / 144; height: auto !important}}
 #mh-screen > div, #mh-screen .image-container, #mh-screen .image-frame, #mh-screen button {{height: 100% !important}}
 #mh-screen img {{object-fit: contain !important; width: 100% !important; height: 100% !important}}
 #mh-screen img {{image-rendering: pixelated}}
-#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.1rem; font-weight: 600; min-height: 38px; height: 38px; padding-top: 0; padding-bottom: 0}}
+#mh-go, #mh-real {{font-family: {PIXEL}; font-size: 1.1rem; font-weight: 600; min-height: 44px; padding-top: 0; padding-bottom: 0}}
+/* the two buttons share the height of the settings beside them */
+#mh-actions {{justify-content: stretch; gap: 8px}}
+#mh-actions > * {{flex: 1 1 0 !important}}
+#mh-actions button {{height: 100% !important}}
 #mh-go {{border: none}}
 .mh-status {{margin: 0; font-size: .9rem; line-height: 1.35; color: var(--body-text-color-subdued)}}
 button.label-wrap span {{font-family: {PIXEL}; font-size: 1.1rem}}
@@ -249,17 +253,19 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
     logo = f"<img src='{LOGO}' alt=''>" if LOGO else ""
     gr.HTML(f"<div id='mh-top'><div class='mh-row'>{logo}<h1>Meloryn</h1></div>"
             "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div>")
-    screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False)
+    screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False, buttons=[])   # no icons over the score
     now = gr.HTML(status("Loading a clip…"))
-    with gr.Row(equal_height=True, elem_classes="mh-controls"):     # two settings per line, the same widths
-        seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=160)
-        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=160)
-    with gr.Row(equal_height=True, elem_classes="mh-controls"):
-        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=160)
-        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=160)
-    with gr.Row():
-        go = gr.Button("Dream", elem_id="mh-go", variant="primary", scale=3, min_width=160)
-        real = gr.Button("Random world", elem_id="mh-real", variant="secondary", scale=1, min_width=140)
+    with gr.Row(equal_height=True):                    # the four settings on the left, the two buttons on the right
+        with gr.Column(scale=3, min_width=320):
+            with gr.Row(equal_height=True, elem_classes="mh-controls"):
+                seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=150)
+                preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=150)
+            with gr.Row(equal_height=True, elem_classes="mh-controls"):
+                n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=150)
+                steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=150)
+        with gr.Column(scale=1, min_width=180, elem_id="mh-actions"):
+            go = gr.Button("Dream", elem_id="mh-go", variant="primary")
+            real = gr.Button("Random world", elem_id="mh-real", variant="secondary")
     with gr.Accordion("How it works", open=False):
         gr.Markdown(ABOUT, elem_id="mh-about")
     go.click(on_dream, [seed, preset, n_frames, steps], [screen, now], show_progress_on=[screen])    # one timer only
