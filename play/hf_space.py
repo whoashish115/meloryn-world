@@ -177,7 +177,7 @@ CSS = f"""
 .dark .mh-line .wrap:has(input[role=combobox]) {{background: #24242b !important}}       /* one selector per dark rule: Gradio mis-scopes lists */
 .mh-line .wrap:has(input[role=combobox]) .wrap-inner, .mh-line .wrap:has(input[role=combobox]) .secondary-wrap, .mh-line input[role=combobox] {{padding: 0 !important; margin: 0 !important; background: transparent !important}}
 .mh-line input {{font-size: 14px !important; color: var(--body-text-color) !important}}
-.mh-line input[role=combobox] {{min-width: 0 !important; text-overflow: ellipsis; overflow: hidden}}
+.mh-line input[role=combobox] {{min-width: 0 !important; text-overflow: ellipsis; overflow: hidden; padding-right: 26px !important}}   /* clear of the arrow */
 .mh-line .wrap:has(input[role=combobox]) .secondary-wrap {{min-width: 0 !important; gap: 6px}}
 #mh-frames input[type=number], #mh-frames .tab-like-container {{display: none !important}}     /* only the slider, no number box */
 #mh-frames .head {{margin-bottom: 0 !important}}
