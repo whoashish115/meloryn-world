@@ -163,10 +163,15 @@ CSS = f"""
 /* only the page's own wrappers lose their padding, never the inside of a field */
 .gradio-container > main, .gradio-container > main > .wrap, .gradio-container > main > .wrap > .contain {{max-width: none !important; padding-left: 0 !important; padding-right: 0 !important}}
 /* the controls: two tidy lines, no cards. A plain label above each 40 px field; the buttons sit level with the fields */
-.mh-line {{display: grid !important; grid-template-columns: 2fr 3fr 2fr; align-items: end !important; gap: 14px !important; background: transparent !important}}
-.mh-line > .form {{display: contents !important}}            /* its fields become cells of the same grid in both lines */
+/* two cards: the four settings on the left, the two buttons on the right */
+.mh-card {{background: #fafaff !important; border-radius: 6px !important; padding: 14px !important; gap: 14px !important}}
+.dark .mh-card {{background: #1c1c22 !important}}
+.mh-line {{display: grid !important; grid-template-columns: 1fr 1fr; align-items: end !important; gap: 14px !important; background: transparent !important}}
+.mh-line > .form {{display: contents !important}}            /* both fields of a pair are cells of one grid */
 .mh-line > * {{min-width: 0 !important; width: auto !important}}
-@media (max-width: 640px) {{ .mh-line {{grid-template-columns: 1fr 1fr}} .mh-line > button {{grid-column: 1 / -1}} }}
+/* the two buttons one under the other, at the top of their card */
+#mh-actions {{display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 10px !important}}
+#mh-actions > * {{flex: none !important}}
 .mh-line .form, .mh-line .block {{background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important}}
 .mh-line .block, .mh-line .block > div {{gap: 0 !important}}                 /* label to field: the label's own 6 px, in every control */
 .mh-line [data-testid=block-info] {{background: none !important; color: {BRAND} !important; padding: 0 !important; margin: 0 0 6px !important; font-size: 13px !important; font-weight: 700 !important}}
@@ -182,7 +187,7 @@ CSS = f"""
 #mh-frames input[type=number], #mh-frames .tab-like-container {{display: none !important}}     /* only the slider, no number box */
 #mh-frames .head {{margin-bottom: 0 !important}}
 #mh-frames .slider_input_container {{min-height: 40px; align-items: center}}
-#mh-go, #mh-real {{height: 40px !important; min-height: 40px !important; flex: none; align-self: flex-end}}
+#mh-go, #mh-real {{height: 40px !important; min-height: 40px !important; width: 100% !important}}
 .html-container {{padding: 0 !important}}
 #mh-top {{text-align: center; margin: 22px 0 18px}}
 #mh-top .mh-row {{display: flex; align-items: center; justify-content: center; gap: 12px}}
@@ -221,15 +226,22 @@ FOLLOW_DEVICE_THEME = """
 }
 """
 ABOUT = """
-Meloryn is a small 2D platformer I made, and a neural network that learned to play it back. It looks at the last 31
-frames and the button you press, and draws the next frame.
+Meloryn is an action-conditioned world model: a 180M-parameter diffusion transformer that learned to generate an
+original 2D platformer frame by frame. Given the last 31 frames (about 1.5 s) and the button being pressed, it
+predicts the next frame. No game engine runs while it dreams.
 
-Press Dream to see both with the same buttons pressed: the real game on the left, the network's version on the right.
+Each 256x144 frame is first compressed by a small tokenizer (1.7M parameters) into an 8x36x64 latent. Its decoder
+picks one of the game's 252 palette colours for every pixel, so the output is always clean pixel art. The dynamics
+model is a 12-layer transformer of width 768: it attends within each frame and causally across frames, with 576 tokens
+per frame and the action fed into every layer.
 
-Drawing steps is 2 by default. With 1 it is faster, but the level slowly goes empty.
+It was trained with flow matching, every frame at its own noise level, on 95 million frames of gameplay made on the
+fly by a scripted player: first with 16x16-pixel tokens and 15 frames of memory, then grown to 8x8-pixel tokens and 31
+frames. For 30% of the steps it continued from its own generated frames, so errors pile up less in long play.
+Training took about 38 H100-equivalent hours, about $110.
 
-Here the frames are made all at once after you press the button. On a graphics card the full player runs at about
-10 frames per second.
+On held-out clips it gets 99.0% of pixels right eight frames ahead and draws Lumi correctly 99.6% of the time one
+frame ahead. Each frame is drawn in 2 denoising steps from a cached context, about 10 frames per second on an RTX 3050.
 """
 
 
@@ -268,16 +280,22 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
             "<p>An original 2D platformer, dreamed frame by frame by a world model from your inputs.</p></div>")
     screen = gr.Image(type="filepath", show_label=False, elem_id="mh-screen", interactive=False, buttons=[])   # no icons over the score
     now = gr.HTML(status("Loading a clip…"))
-    with gr.Row(elem_classes="mh-line"):                # line 1: where and what, then Dream
-        seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=140, scale=2)
-        preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=160, scale=3)
-        go = gr.Button("Dream", elem_id="mh-go", variant="primary", min_width=150, scale=2)
-    with gr.Row(elem_classes="mh-line"):                # line 2: how much, then a ready-made clip
-        n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream", min_width=140, scale=2, elem_id="mh-frames")
-        steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=160, scale=3)
-        real = gr.Button("Random world", elem_id="mh-real", variant="secondary", min_width=150, scale=2)
+    with gr.Row(equal_height=True):                    # left card: the four settings; right card: the two buttons
+        with gr.Column(scale=3, min_width=320, elem_classes="mh-card"):
+            with gr.Row(elem_classes="mh-line"):
+                seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=120)
+                preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=140)
+            with gr.Row(elem_classes="mh-line"):
+                n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream (8)", min_width=120, elem_id="mh-frames")
+                steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=140)
+        with gr.Column(scale=1, min_width=170, elem_classes="mh-card", elem_id="mh-actions"):
+            go = gr.Button("Dream", elem_id="mh-go", variant="primary")
+            real = gr.Button("Random world", elem_id="mh-real", variant="secondary")
     with gr.Accordion("How it works", open=False):
         gr.Markdown(ABOUT, elem_id="mh-about")
+    # the slider shows no number box, so its value is written in its label
+    n_frames.input(lambda v: gr.update(label=f"Frames to dream ({int(v)})"), n_frames, n_frames,
+                   show_progress="hidden", queue=False)
     go.click(on_dream, [seed, preset, n_frames, steps], [screen, now], show_progress_on=[screen])    # one timer only
     real.click(on_random, seed, [screen, now], show_progress_on=[screen])
     demo.load(on_random, seed, [screen, now], show_progress_on=[screen])
