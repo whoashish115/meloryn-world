@@ -337,7 +337,7 @@ def build_space(out, model_repo, license_):
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
 title: Meloryn World
-emoji: 🌀
+emoji: 🪻
 colorFrom: indigo
 colorTo: indigo
 sdk: gradio
