@@ -1,7 +1,6 @@
-"""Build (and only with --push, upload) the Hugging Face model, dataset and Space.
+"""Build (and only with --push, upload) the Hugging Face model (weights, card, examples) and the Space.
 
     python -m wm.hub model   --repo USER/Meloryn-180M --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
-    python -m wm.hub dataset --repo USER/Meloryn-Clips --clips 200
     python -m wm.hub space   --repo USER/Meloryn      --model-repo USER/Meloryn-180M
 
 Without --push this only writes a folder under release/ for you to look at. With --push the repo is created
@@ -35,7 +34,6 @@ def _copy_code(out):
 
 
 # ---- model -----------------------------------------------------------------------------------
-CODE = ("game", "wm", "play", "runpod", "runpod.ps1", "requirements.txt")      # everything needed to play and to retrain
 ROWS = [  # (report key, what it measures, how to show it)
     ("val_loss", "Validation flow loss ↓", "{:.4f}"),
     ("acc@1", "Pixels right, 1 frame ahead ↑", "pct2"),
@@ -80,22 +78,26 @@ def results_table(report, base=None):
     return head + "\n" + "\n".join(rows)
 
 
-def model_card(repo, license_, cfg, n_params, report, base=None, dataset=None, space=None, author=None, gifs=()):
+def model_card(repo, license_, cfg, n_params, report, base=None, github=None, space=None, author=None, gifs=(), examples=()):
     T, ctx = cfg["T"], cfg["T"] - 1
     tokens = (cfg["lat_h"] // cfg["patch"]) * (cfg["lat_w"] // cfg["patch"])
     name = repo.split("/")[-1]
     links = [f"[Space]({'https://huggingface.co/spaces/' + space})" if space else "",
-             f"[Dataset]({'https://huggingface.co/datasets/' + dataset})" if dataset else "",
-             "Code: in this repository (`game/`, `wm/`, `play/`, `runpod/`)"]
+             f"[Code on GitHub]({github})" if github else ""]
+    code = github or "the Meloryn code repository"
+    # the best real-vs-dream clip of every world, two per row
+    cells = [f"![{w}](examples/{fn})<br>**{w}**" for w, fn in examples]
+    rows = ["| " + " | ".join(cells[i:i + 2] + [""] * (2 - len(cells[i:i + 2]))) + " |" for i in range(0, len(cells), 2)]
+    gallery = ("## Examples\n\nThe best 4-second clip of each world: the real game on the left, the model's dream of the same "
+               "buttons on the right.\n\n| | |\n| --- | --- |\n" + "\n".join(rows) + "\n") if cells else ""
     teaser = "\n".join(f"![{g}](samples/{g})" for g in gifs[:1])
-    meta_data = f"datasets: [{dataset}]\n" if dataset else ""
     bib_author = f"  author = {{{author}}},\n" if author else ""            # no name unless one is given
     return f"""---
 license: {license_}
 library_name: pytorch
 tags: [world-model, diffusion, diffusion-transformer, game, pixel-art, video-prediction, interactive]
 pipeline_tag: image-to-video
-{meta_data}---
+---
 
 # {name}: a world model that dreams an original 2D platformer
 
@@ -135,22 +137,26 @@ before they were grown to finer tokens and longer memory.
 | **2 (default)** | **6.3** | flowers, monsters and motes keep coming | **10.5** |
 | 3 | 4.1 | busiest, but the floor broke up after 20 s | 7.9 |
 
+{gallery}
 ## Quick start
 
+The code lives on GitHub ({code}); this repository holds the weights.
+
 ```bash
-git clone https://huggingface.co/{repo} && cd {name}          # weights and code together (git lfs)
+git clone {code} && cd meloryn-world
 pip install -r requirements.txt                                # plus the CUDA build of PyTorch from pytorch.org
-python play/play_wm.py --repo .                                # play the dream in a window
-python play/play_wm.py --repo . --compare                      # the real game on the left, the dream on the right
-python play/serve_wm.py --repo .                               # the same in a browser page; open the printed link
+python play/play_wm.py --repo {repo}                 # downloads these weights, then plays the dream in a window
+python play/play_wm.py --repo {repo} --compare       # the real game on the left, the dream on the right
+python play/serve_wm.py --repo {repo}                # the same in a browser page; open the printed link
 python play/play_game.py                                       # the real game
 ```
 
 Controls: arrows or A/D move, Space/Z/Up jump, X/J slash, R starts a new dream, Esc quits.
 
 ```python
-from wm.hub import load_release
-vae, model = load_release(".")          # tokenizer and world model, ready for wm.fast.FastStream
+from huggingface_hub import snapshot_download
+from wm.hub import load_release          # from the code repository
+vae, model = load_release(snapshot_download("{repo}"))    # tokenizer and world model, ready for wm.fast.FastStream
 ```
 
 ## What is in this repository
@@ -161,11 +167,10 @@ vae, model = load_release(".")          # tokenizer and world model, ready for w
 | `tokenizer.safetensors` | frame tokenizer (encoder + palette decoder) |
 | `config.json` | both configurations |
 | `eval/` | the raw evaluation reports of the final and the coarse model |
-| `samples/` | real game (top) against the model's dream (bottom) in all eight worlds |
-| `game/` | the real game: numpy, headless, about 3,400 frames/s on one CPU core, plus the scripted players |
-| `wm/` | tokenizer, diffusion transformer, training, evaluation, fast play |
-| `play/` | play in a window, in a browser, or as a Space |
-| `runpod.ps1`, `runpod/` | the whole training run on one RunPod H100, start to finish |
+| `samples/` | real game (top) against the model's dream (bottom) in all eight worlds, from the final evaluation |
+| `examples/` | the best real-vs-dream clip of each world (shown above) |
+
+The game, the training code (`game/`, `wm/`, `runpod.ps1`, `runpod/`) and the players (`play/`) are on GitHub.
 
 ## Method
 
@@ -232,7 +237,7 @@ game says it happens. *Picture intact*: the share of a 20-second free-play dream
 
 
 def build_model(out, repo, vae_path, model_path, license_, report_path=None, samples=None, base_report=None,
-                dataset=None, space=None, author=None, code=True):
+                github=None, space=None, author=None, examples=None):
     from safetensors.torch import save_file
     _fresh(out)
     vae = torch.load(vae_path, map_location="cpu")
@@ -257,13 +262,17 @@ def build_model(out, repo, vae_path, model_path, license_, report_path=None, sam
                     shutil.copy(os.path.join(root, g), f"{out}/samples/{g}")
                     gifs.append(g)
         gifs.sort(key=lambda g: g != "worlds.gif")                      # the eight-world picture first
-    if code:
-        skip = shutil.ignore_patterns("__pycache__", "node_modules", "*.pyc")
-        for p in CODE:
-            src = os.path.join(ROOT, p)
-            (shutil.copytree(src, f"{out}/{p}", ignore=skip) if os.path.isdir(src) else shutil.copy(src, f"{out}/{p}"))
+    shown = []                                                             # the best clip of every world (play/space_clips.py)
+    index = os.path.join(examples or "", "clips.json")
+    if examples and os.path.isfile(index):
+        os.makedirs(f"{out}/examples")
+        for c in json.load(open(index, encoding="utf-8")):
+            w = c["world"]
+            if w not in [x for x, _ in shown]:                             # clips.json lists each world's best first
+                shutil.copy(os.path.join(examples, c["file"]), f"{out}/examples/{w.lower()}.gif")
+                shown.append((w, f"{w.lower()}.gif"))
     n = sum(v.numel() for v in sd.values()) / 1e6
-    _write(f"{out}/README.md", model_card(repo, license_, ck["config"], n, report, base, dataset, space, author, gifs))
+    _write(f"{out}/README.md", model_card(repo, license_, ck["config"], n, report, base, github, space, author, gifs, shown))
     _write(f"{out}/.gitattributes", "*.safetensors filter=lfs diff=lfs merge=lfs -text\n*.gif filter=lfs diff=lfs merge=lfs -text\n"
            "*.png filter=lfs diff=lfs merge=lfs -text\n*.woff2 filter=lfs diff=lfs merge=lfs -text\n")
     return out
@@ -293,33 +302,6 @@ def load_play(device, model=None, vae=None, repo=None):
     from wm.evaluate import load_model
     from wm.vae import vae_from_ckpt
     return vae_from_ckpt(torch.load(vae, map_location="cpu")).to(device), load_model(model, device)
-
-
-# ---- dataset ---------------------------------------------------------------------------------
-def build_dataset(out, license_, clips=200, T=64, seed=4242):
-    from game import ACTION_NAMES, PALETTE
-    from wm.data import ClipStream
-    _fresh(out)
-    it, per = iter(ClipStream(T, seed=seed)), 50
-    for s in range(0, clips, per):
-        fr, ac = zip(*[next(it) for _ in range(min(per, clips - s))])
-        np.savez_compressed(f"{out}/clips-{s // per:03d}.npz", frames=torch.stack(fr).numpy(), actions=torch.stack(ac).numpy())
-    _write(f"{out}/palette.json", json.dumps(PALETTE.tolist()))
-    _write(f"{out}/actions.json", json.dumps(list(ACTION_NAMES)))
-    _write(f"{out}/README.md", f"""---
-license: {license_}
-tags: [game, pixel-art, world-model]
----
-
-# Meloryn gameplay clips
-
-{clips} clips of {T} frames (256x144, 20 fps) from Meloryn, an original 2D platformer, played by a scripted agent.
-Each `clips-*.npz` holds `frames` (uint8 palette indices, shape clips x {T} x 144 x 256; colors in `palette.json`) and
-`actions` (index into `actions.json`; `actions[t]` is the input that produced frame t).
-
-This is a fixed sample made with seed {seed}. Training does not use these files: it generates fresh clips on the fly.
-""")
-    return out
 
 
 # ---- space -----------------------------------------------------------------------------------
@@ -379,7 +361,7 @@ def push(kind, folder, repo, public):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=["model", "dataset", "space"])
+    ap.add_argument("kind", choices=["model", "space"])
     ap.add_argument("--repo", required=True, help="USER/name on Hugging Face")
     ap.add_argument("--model-repo", default=None, help="space: the model repo to load")
     ap.add_argument("--vae")
@@ -387,10 +369,10 @@ def main():
     ap.add_argument("--report")
     ap.add_argument("--samples", help="folder of real|dream GIFs")
     ap.add_argument("--report-base", help="model: the coarse model's report, shown next to the final one")
-    ap.add_argument("--dataset-repo", help="model: the dataset repo to link")
+    ap.add_argument("--github", default="https://github.com/whoashish115/meloryn-world", help="model: where the code lives")
+    ap.add_argument("--examples", default=os.path.join(ROOT, "play", "space_clips"), help="model: folder made by play/space_clips.py")
     ap.add_argument("--space-repo", help="model: the Space to link")
     ap.add_argument("--author", help="model: author for the citation")
-    ap.add_argument("--clips", type=int, default=200)
     ap.add_argument("--license", default=None, help="e.g. mit, apache-2.0, cc-by-nc-4.0")
     ap.add_argument("--out", default=None)
     ap.add_argument("--push", action="store_true", help="actually upload (private unless --public)")
@@ -402,10 +384,8 @@ def main():
     if a.kind == "model":
         if not (a.vae and a.model):
             raise SystemExit("model needs --vae and --model")
-        build_model(out, a.repo, a.vae, a.model, lic, a.report, a.samples, a.report_base, a.dataset_repo,
-                    a.space_repo, a.author)
-    elif a.kind == "dataset":
-        build_dataset(out, lic, a.clips)
+        build_model(out, a.repo, a.vae, a.model, lic, a.report, a.samples, a.report_base, a.github,
+                    a.space_repo, a.author, a.examples)
     else:
         build_space(out, a.model_repo or a.repo, lic)
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs) / 2 ** 20

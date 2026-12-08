@@ -5,6 +5,15 @@ space and a violet castle with the final boss) built for one purpose: to teach a
 After training, `play/play_wm.py` lets you play a level where **every frame is dreamed by the model**
 from your keyboard input — no game engine involved.
 
+| | |
+| --- | --- |
+| ![Meadow](docs/examples/meadow.gif) | ![Forest](docs/examples/forest.gif) |
+| ![Space](docs/examples/space.gif) | ![Castle](docs/examples/castle.gif) |
+
+In each clip the real game is on the left and the model's dream of the same buttons on the right: the best of six
+4-second tries per world, made by `play/space_clips.py` (pixels right: meadow 95.6%, forest 90.2%, space 98.7%,
+castle 98.9%).
+
 ```
 game/          the real game (numpy, headless, about 3,400 frames/s on one CPU core) + scripted player
 wm/            the world model: tokenizer, diffusion transformer, training, evaluation
@@ -160,13 +169,14 @@ Nothing here uploads anything unless you run it with your own login. Log in your
 **Weights & Biases:** `runpod.ps1 -Login` stores your key and `-Train` passes it to the pod, where one run continues
 across restarts. No code, git or machine details are sent. Use a key you can revoke.
 
-**Hugging Face** (`.\.venv\Scripts\hf auth login` once). Each command only builds a folder in `release/` to check;
-add `--push --license <id>` to upload it privately, and `--public` when you are ready:
+**Hugging Face** (`.\.venv\Scripts\hf auth login` once). The model repo holds the weights, the evaluation reports,
+sample GIFs and the best clip of every world; the code stays here. Each command only builds a folder in `release/` to
+check; add `--push --license <id>` to upload it privately, and `--public` when you are ready:
 
 ```powershell
-.\.venv\Scripts\python -m wm.hub model   --repo USER/Meloryn-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
-.\.venv\Scripts\python -m wm.hub dataset --repo USER/Meloryn-Clips --clips 200
-.\.venv\Scripts\python -m wm.hub space   --repo USER/Meloryn     --model-repo USER/Meloryn-180M
+.\.venv\Scripts\python play\space_clips.py                       # once, on a GPU: the best real-vs-dream clips of every world
+.\.venv\Scripts\python -m wm.hub model --repo USER/Meloryn-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples samples
+.\.venv\Scripts\python -m wm.hub space --repo USER/Meloryn --model-repo USER/Meloryn-180M
 ```
 
 The Space (`play/hf_space.py`) shows the real game next to the model's dream of the same inputs. Try it here first:
