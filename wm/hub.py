@@ -84,7 +84,7 @@ def model_card(repo, license_, cfg, n_params, report, base=None, github=None, sp
     tokens = (cfg["lat_h"] // cfg["patch"]) * (cfg["lat_w"] // cfg["patch"])
     code = github or "the Meloryn code repository"
     links = [(name, url) for name, url in (("Space", f"https://huggingface.co/spaces/{space}" if space else None),
-                                           ("Weights &amp; Biases", wandb), ("Code", github), ("Project page", site),
+                                           ("Weights &amp; Biases", wandb), ("Code", github), ("Page", site),
                                            ("Collection", collection),
                                            ("Report", f"{github}/blob/main/docs/REPORT.md" if github else None)) if url]
     row = " ·\n".join(f'  <a href="{u}">{n}</a>' for n, u in links)
@@ -287,7 +287,7 @@ models: [{model_repo}]
   <a href="https://huggingface.co/{model_repo}">Model</a> ·
   <a href="https://wandb.ai/whoashish115/meloryn">Weights &amp; Biases</a> ·
   <a href="https://github.com/whoashish115/meloryn-world">Code</a> ·
-  <a href="https://github.com/whoashish115/meloryn-world-site">Project page</a> ·
+  <a href="https://github.com/whoashish115/meloryn-world-site">Page</a> ·
   <a href="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c">Collection</a>
 </p>
 
