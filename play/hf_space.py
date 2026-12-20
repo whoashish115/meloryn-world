@@ -16,6 +16,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE if os.path.isdir(os.path.join(HERE, "game")) else os.path.dirname(HERE))
 
+try:                                            # ZeroGPU: imported before torch; a GPU is attached only inside @gpu calls
+    import spaces
+except ImportError:
+    spaces = None
+
 import gradio as gr
 import numpy as np
 import torch
@@ -23,17 +28,15 @@ from PIL import Image
 
 from game import Game, ScriptedPlayer, encode_action, to_rgb
 
-try:                                            # ZeroGPU Spaces
-    import spaces
-    gpu = spaces.GPU(duration=60)
-except Exception:
-    def gpu(fn):
-        return fn
+
+
+def gpu(duration):
+    """On ZeroGPU: borrow a GPU for at most `duration` seconds per call. Elsewhere: run as is."""
+    return spaces.GPU(duration=duration) if spaces is not None else (lambda fn: fn)
 
 _repo_file = os.path.join(HERE, "model_repo.txt")
 MODEL_REPO = os.environ.get("MODEL_REPO") or (open(_repo_file).read().strip() if os.path.exists(_repo_file) else "")
 LOCAL = os.environ.get("MODEL_DIR")             # a local release folder, for testing
-_loaded = None
 
 PRESETS = {
     "Run right": lambda t, r: encode_action(1, False, False),
@@ -44,24 +47,30 @@ PRESETS = {
 }
 
 
-def models():
-    """(tokenizer, world model), or None if no weights have been published."""
-    global _loaded
-    if _loaded is None:
-        from wm.hub import load_release
-        try:
-            if LOCAL:
-                folder = LOCAL
-            elif MODEL_REPO:
-                from huggingface_hub import snapshot_download
-                folder = snapshot_download(MODEL_REPO)
-            else:
-                return None
-            _loaded = load_release(folder)
-        except Exception as e:
-            print(f"no weights available: {type(e).__name__}: {e}")
+def load_models():
+    """(tokenizer, world model) once at start-up, on the GPU when there is one; None if no weights can be reached.
+
+    On ZeroGPU moving to "cuda" here is the documented pattern: the weights are placed on the GPU each time one is
+    attached to a @gpu call."""
+    from wm.hub import load_release
+    try:
+        if LOCAL:
+            folder = LOCAL
+        elif MODEL_REPO:
+            from huggingface_hub import snapshot_download
+            folder = snapshot_download(MODEL_REPO)          # a private repo needs the Space secret HF_TOKEN
+        else:
             return None
-    return _loaded
+        vae, model = load_release(folder)
+        if spaces is not None or torch.cuda.is_available():
+            vae, model = vae.to("cuda"), model.to("cuda")
+        return vae, model
+    except Exception as e:
+        print(f"no weights available: {type(e).__name__}: {e}")
+        return None
+
+
+MODELS = load_models()
 
 
 def gif(frames, scale=2):
@@ -80,14 +89,13 @@ def real_game(seed, seconds):
     return gif(frames[10:])
 
 
-@gpu
+@gpu(duration=120)
 def dream(seed, preset, n_frames, steps):
-    m = models()
-    if m is None:
-        return None, "The world model has not been published yet, so there is nothing to dream with. Try the Real game tab."
+    if MODELS is None:
+        return None, "The model weights could not be loaded, so there is nothing to dream with. Random world still shows clips."
     from wm.diffusion import rollout
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    vae, model = m[0].to(device), m[1].to(device)
+    vae, model = MODELS
+    device = next(model.parameters()).device.type
     T, n, rng = model.cfg.T, int(n_frames), np.random.default_rng(int(seed))
     g, bot, prev, ctx, acts = Game(int(seed)), ScriptedPlayer(np.random.default_rng(int(seed))), 0, [], []
     for _ in range(30):

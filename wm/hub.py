@@ -1,7 +1,7 @@
 """Build (and only with --push, upload) the Hugging Face model (weights, card, examples) and the Space.
 
     python -m wm.hub model   --repo USER/Meloryn-180M --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
-    python -m wm.hub space   --repo USER/Meloryn      --model-repo USER/Meloryn-180M
+    python -m wm.hub space   --repo USER/Meloryn-World --model-repo USER/Meloryn-180M
 
 Without --push this only writes a folder under release/ for you to look at. With --push the repo is created
 PRIVATE unless you add --public, and --license is required. Log in first with: hf auth login

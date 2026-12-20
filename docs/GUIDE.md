@@ -80,7 +80,7 @@ Uploads happen only with your own login (`hf auth login`), and everything stays 
 ```powershell
 python play\space_clips.py      # on a GPU: the best real-vs-dream clip of every world
 python -m wm.hub model --repo USER/Meloryn-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples runs\sharp\eval --push --license apache-2.0
-python -m wm.hub space --repo USER/Meloryn --model-repo USER/Meloryn-180M --push --license apache-2.0
+python -m wm.hub space --repo USER/Meloryn-World --model-repo USER/Meloryn-180M --push --license apache-2.0
 ```
 
 Try the Space here first: `$env:MODEL_DIR = "release\model"; python play\hf_space.py`. While the model repo is
