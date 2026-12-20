@@ -71,7 +71,11 @@ can be set as environment variables).
 
 ```powershell
 python -m wm.evaluate --model runs\play\ema_fp16.pt --vae runs\play\vae.pt --out runs\play\eval
+python -m wm.evaluate --speed   # frames per second of each model size on this GPU (untrained weights run at the same speed)
 ```
+
+The first command writes `report.json` and the eight-world GIF. Every metric and the test protocol are described in the
+[report](REPORT.md#full-evaluation).
 
 ## Publishing
 

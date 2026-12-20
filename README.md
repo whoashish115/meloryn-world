@@ -109,6 +109,8 @@ long free play and speed at 1, 2 and 4 drawing steps.
 
 ## Architecture
 
+<p align="center"><img src="docs/architecture.svg" alt="Architecture of the Meloryn world model" width="100%"></p>
+
 - **Tokenizer** (`wm/vae.py`): a convolutional autoencoder that maps a 256x144 frame to an 8x36x64 latent and decodes
   one of the game's 252 palette colours per pixel.
 - **World model** (`wm/dit.py`): a 12-layer diffusion transformer of width 768 with attention within each frame, causal
