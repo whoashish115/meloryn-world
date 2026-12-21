@@ -2,7 +2,7 @@
 
     python play/play_wm.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt
     python play/play_wm.py --model ... --vae ... --compare      # real game on the left, dream on the right
-    python play/play_wm.py --repo USER/Meloryn-180M            # weights published on Hugging Face
+    python play/play_wm.py --repo USER/Meloryn-S-180M            # weights published on Hugging Face
 
 Controls: Left/Right or A/D move, Space/Z/Up jump, X/J attack.
           R restart from a new real level, Esc quit. The default is 2 drawing steps: with 1 the world empties into a plain road.

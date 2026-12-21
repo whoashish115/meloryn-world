@@ -3,9 +3,9 @@
 <p align="center">An original 2D platformer, dreamed frame by frame by a 180M-parameter world model.</p>
 
 <p align="center">
-  <a href="https://huggingface.co/whoashish115/Meloryn-180M">Model</a> ·
+  <a href="https://huggingface.co/whoashish115/Meloryn-S-180M">Model</a> ·
   <a href="https://huggingface.co/spaces/whoashish115/Meloryn-World">Space</a> ·
-  <a href="https://wandb.ai/whoashish115/meloryn">Weights &amp; Biases</a> ·
+  <a href="https://wandb.ai/whoashish115-base/meloryn">Weights &amp; Biases</a> ·
   <a href="https://github.com/whoashish115/meloryn-world-site">Page</a> ·
   <a href="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c">Collection</a> ·
   <a href="docs/REPORT.md">Report</a>
@@ -74,9 +74,9 @@ For GPU play, install the CUDA build of PyTorch (the command is on pytorch.org).
 
 ```powershell
 python play\play_game.py                                          # the real game
-python play\play_wm.py --repo whoashish115/Meloryn-180M           # the dream in a window
-python play\play_wm.py --repo whoashish115/Meloryn-180M --compare # the real game and the dream side by side
-python play\serve_wm.py --repo whoashish115/Meloryn-180M          # the dream in a browser; open the printed link
+python play\play_wm.py --repo whoashish115/Meloryn-S-180M           # the dream in a window
+python play\play_wm.py --repo whoashish115/Meloryn-S-180M --compare # the real game and the dream side by side
+python play\serve_wm.py --repo whoashish115/Meloryn-S-180M          # the dream in a browser; open the printed link
 ```
 
 With local weights, use `--model runs\play\ema_fp16.pt --vae runs\play\vae.pt` instead of `--repo`. Other options:

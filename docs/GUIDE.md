@@ -31,9 +31,9 @@ For GPU play, install the CUDA build of PyTorch (the command is on pytorch.org).
 
 ```powershell
 python play\play_game.py                                          # the real game
-python play\play_wm.py --repo whoashish115/Meloryn-180M           # the dream in a window
-python play\play_wm.py --repo whoashish115/Meloryn-180M --compare # real game on the left, dream on the right
-python play\serve_wm.py --repo whoashish115/Meloryn-180M          # the dream in a browser: open the printed link
+python play\play_wm.py --repo whoashish115/Meloryn-S-180M           # the dream in a window
+python play\play_wm.py --repo whoashish115/Meloryn-S-180M --compare # real game on the left, dream on the right
+python play\serve_wm.py --repo whoashish115/Meloryn-S-180M          # the dream in a browser: open the printed link
 ```
 
 With local weights use `--model runs\play\ema_fp16.pt --vae runs\play\vae.pt` instead of `--repo`. Other options:
@@ -83,8 +83,8 @@ Uploads happen only with your own login (`hf auth login`), and everything stays 
 
 ```powershell
 python play\space_clips.py      # on a GPU: the best real-vs-dream clip of every world
-python -m wm.hub model --repo USER/Meloryn-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples runs\sharp\eval --push --license apache-2.0
-python -m wm.hub space --repo USER/Meloryn-World --model-repo USER/Meloryn-180M --push --license apache-2.0
+python -m wm.hub model --repo USER/Meloryn-S-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples runs\sharp\eval --push --license apache-2.0
+python -m wm.hub space --repo USER/Meloryn-World --model-repo USER/Meloryn-S-180M --push --license apache-2.0
 ```
 
 Try the Space here first: `$env:MODEL_DIR = "release\model"; python play\hf_space.py`. While the model repo is

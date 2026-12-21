@@ -1,7 +1,7 @@
 """Build (and only with --push, upload) the Hugging Face model (weights, card, examples) and the Space.
 
-    python -m wm.hub model   --repo USER/Meloryn-180M --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
-    python -m wm.hub space   --repo USER/Meloryn-World --model-repo USER/Meloryn-180M
+    python -m wm.hub model   --repo USER/Meloryn-S-180M --vae vae.pt --model ema_fp16.pt --report runs/sharp/eval/report.json
+    python -m wm.hub space   --repo USER/Meloryn-World --model-repo USER/Meloryn-S-180M
 
 Without --push this only writes a folder under release/ for you to look at. With --push the repo is created
 PRIVATE unless you add --public, and --license is required. Log in first with: hf auth login
@@ -102,7 +102,7 @@ tags: [world-model, diffusion, diffusion-transformer, game, pixel-art, video-pre
 pipeline_tag: image-to-video
 ---
 
-<h1 align="center">Meloryn</h1>
+<h1 align="center">{repo.split("/")[-1]}</h1>
 
 <p align="center">An original 2D platformer, dreamed frame by frame by a {round(n_params, -1):.0f}M-parameter world model.</p>
 
@@ -247,7 +247,7 @@ def load_play(device, model=None, vae=None, repo=None):
         v, m = load_release(repo if os.path.isdir(repo) else snapshot_download(repo), device)
         return v.eval().requires_grad_(False), m
     if not (model and vae):
-        raise SystemExit("give --model and --vae, or --repo USER/Meloryn-180M")
+        raise SystemExit("give --model and --vae, or --repo USER/Meloryn-S-180M")
     from wm.evaluate import load_model
     from wm.vae import vae_from_ckpt
     return vae_from_ckpt(torch.load(vae, map_location="cpu")).to(device), load_model(model, device)
@@ -285,7 +285,7 @@ models: [{model_repo}]
 
 <p align="center">
   <a href="https://huggingface.co/{model_repo}">Model</a> ·
-  <a href="https://wandb.ai/whoashish115/meloryn">Weights &amp; Biases</a> ·
+  <a href="https://wandb.ai/whoashish115-base/meloryn">Weights &amp; Biases</a> ·
   <a href="https://github.com/whoashish115/meloryn-world">Code</a> ·
   <a href="https://github.com/whoashish115/meloryn-world-site">Page</a> ·
   <a href="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c">Collection</a>
@@ -324,7 +324,7 @@ def main():
     ap.add_argument("--github", default="https://github.com/whoashish115/meloryn-world", help="model: where the code lives")
     ap.add_argument("--examples", default=os.path.join(ROOT, "play", "space_clips"), help="model: folder made by play/space_clips.py")
     ap.add_argument("--space-repo", help="model: the Space to link")
-    ap.add_argument("--wandb", default="https://wandb.ai/whoashish115/meloryn", help="model: the training curves")
+    ap.add_argument("--wandb", default="https://wandb.ai/whoashish115-base/meloryn", help="model: the training curves")
     ap.add_argument("--site", default="https://github.com/whoashish115/meloryn-world-site", help="model: the project page")
     ap.add_argument("--collection", default="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c",
                     help="model: the collection")

@@ -2,7 +2,7 @@
 
     pip install aiohttp
     python play/serve_wm.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt     # then open the printed link
-    python play/serve_wm.py --repo USER/Meloryn-180M                   # or weights published on Hugging Face
+    python play/serve_wm.py --repo USER/Meloryn-S-180M                   # or weights published on Hugging Face
     WM_PLAY_KEY=something python play/serve_wm.py ... --host 0.0.0.0    # reachable from other machines
 
 The model runs on the server; the browser only shows frames and sends keys. One player per GPU.
