@@ -10,13 +10,14 @@ import json
 import os
 
 MODEL = "Meloryn-S"                     # the model's name without its size; the W&B project is Meloryn-S-180M
-# <kind>-<run folder> -> W&B run name and tags; stage 1 = 16-px tokens (base), stage 2 = 8-px tokens (sharp)
+# <kind>-<run folder> -> W&B run name and tags, as in the other projects (Colorance-M-s1-256): <model>-<stage>-<token size>;
+# stage 1 = 16-px tokens (base), stage 2 = 8-px tokens (sharp)
 RUNS = {
-    "tokenizer-vae": ("tokenizer", ["tokenizer"]),
-    "dynamics-base": ("stage-1", ["stage-1", "16px-tokens", "8-worlds"]),
-    "dynamics-sharp": ("stage-2", ["stage-2", "8px-tokens", "8-worlds", "continues-stage-1"]),
-    "eval-base": ("stage-1-eval", ["eval", "stage-1", "16px-tokens"]),
-    "eval-sharp": ("stage-2-eval", ["eval", "stage-2", "8px-tokens"]),
+    "tokenizer-vae": (f"{MODEL}-tokenizer", ["tokenizer"]),
+    "dynamics-base": (f"{MODEL}-s1-16px", ["16px", "stage-1"]),
+    "dynamics-sharp": (f"{MODEL}-s2-8px", ["8px", "stage-2", "continues-stage-1"]),
+    "eval-base": (f"{MODEL}-s1-eval", ["eval", "stage-1"]),
+    "eval-sharp": (f"{MODEL}-s2-eval", ["eval", "stage-2"]),
 }
 
 
@@ -33,14 +34,14 @@ class Tracker:
             import wandb
             label, start, own = f"{kind}-{os.path.basename(os.path.normpath(out))}", 1, os.path.join(out, "wandb_run.txt")
             run_id = f"meloryn-{label}"                                     # ids never change, so restarts resume
-            label, tags = RUNS.get(label, (label, []))
+            label, tags = RUNS.get(label, (f"{MODEL}-{label}", []))
             split = kind == "dynamics" and os.path.exists(own)
             if split:
                 lines = open(own).read().split("\n")
                 label, start, run_id = lines[0].strip(), int(lines[1]), lines[2].strip()
             self.wandb = wandb
             self.run = wandb.init(
-                project=os.environ.get("WANDB_PROJECT", f"{MODEL}-180M"), name=label, job_type=kind, tags=tags,
+                project=os.environ.get("WANDB_PROJECT", f"{MODEL}-180M"), name=label, job_type="eval" if kind == "eval" else "train", tags=tags,
                 id=os.environ.get("WANDB_RUN_ID", run_id), resume="allow", config=config,
                 dir=os.environ.get("WANDB_DIR", out),
                 # no source code, git remote or machine details are sent
