@@ -5,7 +5,7 @@
     python play/play_wm.py --repo USER/Meloryn-S-180M            # weights published on Hugging Face
 
 Controls: Left/Right or A/D move, Space/Z/Up jump, X/J attack.
-          R restart from a new real level, Esc quit. The default is 2 drawing steps: with 1 the world empties into a plain road.
+          R restart from a new real level, Esc quit. If Lumi is gone for 3 s, a new dream begins by itself. The default is 2 drawing steps: with 1 the world empties into a plain road.
 With the final model on an RTX 3050: 15 / 10.5 / 8 frames per second at 1 / 2 / 3 steps.
 The frame rate is capped at the game's own 20 fps.
 """
@@ -23,9 +23,21 @@ import torch
 from game import Game, ScriptedPlayer, PALETTE, SCREEN_W, SCREEN_H, FPS
 from play_game import keys_to_action
 from wm.diffusion import sample_next
+from wm.evaluate import lumi_colors
 from wm.fast import FastStream
 from wm.hub import load_play
 from wm.train import amp_setup, autocast
+
+
+# Safety net, the same as in the browser game: in the real game a fall or a lost last heart restarts the level, but the
+# model sometimes forgets to and keeps showing the level without her. If she has been gone for 60 frames (3 s of game
+# time, longer than any real death and restart), a new dream begins.
+LOST_FRAMES, LOST_NOTE = 60, "Lumi got lost in the dream. A new one begins."
+
+
+def lumi_there(frame, lumi):
+    """frame: (144, 256) palette indices; lumi: 256 booleans, the colours only Lumi has. Every other pixel is counted."""
+    return int(lumi[frame.ravel()[::2]].sum()) >= 8
 
 
 def surface(frame_idx, scale):
@@ -108,6 +120,9 @@ def main():
     clock = pygame.time.Clock()
     seed, last = args.seed, time.time()
     fps_avg, n = 0.0, 0
+    lumi = np.zeros(256, bool)
+    lumi[lumi_colors()[0]] = True                             # colours only Lumi has
+    gone, note_until = 0, 0.0
     while not args.frames or n < args.frames:
         n += 1
         for ev in pygame.event.get():
@@ -120,6 +135,13 @@ def main():
                     real = dream.game if args.compare else None
         a = keys_to_action(pygame.key.get_pressed())
         frame = dream.step(a)
+        gone = 0 if lumi_there(frame, lumi) else gone + 1
+        if gone >= LOST_FRAMES:
+            gone, seed = 0, seed + 1
+            print(LOST_NOTE, flush=True)
+            frame = dream.reset(seed)
+            real = dream.game if args.compare else None
+            note_until = time.time() + 3
         x0 = 0
         if real is not None:
             real.step(a)
@@ -131,6 +153,9 @@ def main():
         last = now
         txt = f"DREAM  {fps_avg:4.1f} fps  (R restart)"
         win.blit(font.render(txt, True, (255, 255, 255), (40, 28, 62)), (x0 + 6, 6))
+        if now < note_until:
+            t = font.render(LOST_NOTE, True, (255, 255, 255), (40, 28, 62))
+            win.blit(t, (x0 + (SCREEN_W * args.scale - t.get_width()) // 2, SCREEN_H * args.scale - t.get_height() - 10))
         pygame.display.flip()
         clock.tick(FPS)
 
