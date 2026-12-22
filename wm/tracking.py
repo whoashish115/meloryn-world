@@ -4,19 +4,19 @@ The run id comes from the run name, so every session of one run (after a restart
 same W&B run. Tracking can never stop training: any W&B error is printed once and tracking is switched off.
 
     WANDB_API_KEY   your key (an environment variable on the training machine; never put it in a file)
-    WANDB_PROJECT   default "meloryn"        WANDB_RUN_ID   overrides the automatic run id
+    WANDB_PROJECT   default "Meloryn-S-180M" (named like the model)    WANDB_RUN_ID   overrides the automatic run id
 """
 import json
 import os
 
-MODEL = "Meloryn-S"                     # the model's name without its size: Meloryn-S-180M
-# <kind>-<run folder> -> W&B display name and tags; stage 1 = 16-px tokens (base), stage 2 = 8-px tokens (sharp)
+MODEL = "Meloryn-S"                     # the model's name without its size; the W&B project is Meloryn-S-180M
+# <kind>-<run folder> -> W&B run name and tags; stage 1 = 16-px tokens (base), stage 2 = 8-px tokens (sharp)
 RUNS = {
-    "tokenizer-vae": (f"{MODEL}-tokenizer", ["tokenizer"]),
-    "dynamics-base": (f"{MODEL}-s1-16px", ["stage-1", "16px-tokens", "8-worlds"]),
-    "dynamics-sharp": (f"{MODEL}-s2-8px", ["stage-2", "8px-tokens", "8-worlds", "continues-stage-1"]),
-    "eval-base": (f"{MODEL}-s1-16px-eval", ["eval", "stage-1", "16px-tokens"]),
-    "eval-sharp": (f"{MODEL}-s2-8px-eval", ["eval", "stage-2", "8px-tokens"]),
+    "tokenizer-vae": ("tokenizer", ["tokenizer"]),
+    "dynamics-base": ("stage-1", ["stage-1", "16px-tokens", "8-worlds"]),
+    "dynamics-sharp": ("stage-2", ["stage-2", "8px-tokens", "8-worlds", "continues-stage-1"]),
+    "eval-base": ("stage-1-eval", ["eval", "stage-1", "16px-tokens"]),
+    "eval-sharp": ("stage-2-eval", ["eval", "stage-2", "8px-tokens"]),
 }
 
 
@@ -33,14 +33,14 @@ class Tracker:
             import wandb
             label, start, own = f"{kind}-{os.path.basename(os.path.normpath(out))}", 1, os.path.join(out, "wandb_run.txt")
             run_id = f"meloryn-{label}"                                     # ids never change, so restarts resume
-            label, tags = RUNS.get(label, (f"{MODEL}-{label}", []))
+            label, tags = RUNS.get(label, (label, []))
             split = kind == "dynamics" and os.path.exists(own)
             if split:
                 lines = open(own).read().split("\n")
                 label, start, run_id = lines[0].strip(), int(lines[1]), lines[2].strip()
             self.wandb = wandb
             self.run = wandb.init(
-                project=os.environ.get("WANDB_PROJECT", "meloryn"), name=label, job_type=kind, tags=tags,
+                project=os.environ.get("WANDB_PROJECT", f"{MODEL}-180M"), name=label, job_type=kind, tags=tags,
                 id=os.environ.get("WANDB_RUN_ID", run_id), resume="allow", config=config,
                 dir=os.environ.get("WANDB_DIR", out),
                 # no source code, git remote or machine details are sent
