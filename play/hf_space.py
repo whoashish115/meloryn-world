@@ -204,6 +204,9 @@ CSS = f"""
 .dark #mh-top h1 {{color: {BRAND_LIGHT}}}
 #mh-top p {{margin: 10px 0 0; font-size: .95rem; line-height: 1.4; color: var(--body-text-color-subdued)}}
 #mh-screen {{border: none !important; border-radius: 0 !important; overflow: hidden; background: #e7e7ee}}
+/* the processing overlay reaches 1 px past the screen (clipped by it): at display scales like 125% its edge falls between
+   pixels, and a half-covered row of the picture underneath showed as a light line along the top */
+#mh-screen > .wrap {{inset: -1px !important; width: auto !important; height: auto !important; border-radius: 0 !important}}
 /* one corner radius for everything: the same 6 px as the buttons */
 .gradio-container .block:not(#mh-screen), .gradio-container button {{border-radius: 6px !important}}
 .dark #mh-screen {{background: #18181b}}
@@ -246,7 +249,7 @@ per frame and the action fed into every layer.
 It was trained with flow matching, every frame at its own noise level, on 95 million frames of gameplay made on the
 fly by a scripted player: first with 16x16-pixel tokens and 15 frames of memory, then grown to 8x8-pixel tokens and 31
 frames. For 30% of the steps it continued from its own generated frames, so errors pile up less in long play.
-Training took about 38 H100-equivalent hours, about $110.
+Training took about 38 H100-equivalent hours on online cloud GPUs, about $110.
 
 On held-out clips it gets 99.0% of pixels right eight frames ahead and draws Lumi correctly 99.6% of the time one
 frame ahead. Each frame is drawn in 2 denoising steps from a cached context, about 10 frames per second on an RTX 3050.
