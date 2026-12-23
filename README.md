@@ -155,5 +155,5 @@ make_site_media.py    pictures and GIFs for the project page
 
 ## License
 
-The model weights on Hugging Face are released under Apache-2.0. The game, its art, the levels and the model are
-original work made for this project.
+Released under the [Apache License 2.0](LICENSE): the code, the game, its art and levels, and the model weights on
+Hugging Face. All of it is original work made for this project.
