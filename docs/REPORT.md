@@ -34,7 +34,9 @@ phases the model saw about 95 million frames.
 
 ## Architecture
 
-![Architecture: past frames are encoded and cached; the diffusion transformer, conditioned on the noise level and the action, predicts a velocity; two Euler steps and the decoder give the next frame, which joins the context](architecture.svg)
+![Overview of the Meloryn world model](overview.svg)
+
+*Figure 1. Overview. Past frames are encoded to latents. Given the action and the noise level τ, the ST-DiT denoises the next latent in two Euler steps, and the decoder turns it into the next frame, which joins the past frames.*
 
 ## Tokenizer
 
@@ -47,6 +49,14 @@ exact pixel art. Rare colours count more in the loss, because Lumi covers only 0
 `wm/dit.py`, 180M parameters. A diffusion transformer with 12 blocks of width 768 and 12 heads. Each block applies
 spatial attention within a frame, causal attention across frames with rotary positions, and an MLP, all modulated by
 adaptive layer norm from the frame's noise level and the action that produced it.
+
+![The ST-DiT and one of its blocks](dit-block.svg)
+
+*Figure 2. The ST-DiT and one of its 12 blocks. Spatial attention, causal temporal attention and the feedforward layer are each modulated by scale, shift and gate values regressed from the noise level and the action (adaLN-Zero).*
+
+![Spatial and causal temporal attention](attention.svg)
+
+*Figure 3. The two attentions. Spatial attention works within one frame; causal temporal attention links the same position across the frame and earlier frames, so past frames never depend on later ones and can be cached.*
 
 The objective is rectified flow with a separate noise level for every frame, in the style of diffusion forcing: a
 nearly clean context (t below 0.1) followed by noised frames that the loss is computed on. Actions are dropped 10% of

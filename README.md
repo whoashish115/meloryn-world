@@ -109,7 +109,11 @@ long free play and speed at 1, 2 and 4 drawing steps.
 
 ## Architecture
 
-<p align="center"><img src="docs/architecture.svg" alt="Architecture of the Meloryn world model" width="100%"></p>
+<p align="center"><img src="docs/overview.svg" alt="Overview of the Meloryn world model" width="100%"></p>
+<p align="center"><em>Figure 1. Overview. Past frames are encoded to latents. Given the action and the noise level τ, the ST-DiT denoises the next latent in two Euler steps, and the decoder turns it into the next frame, which joins the past frames.</em></p>
+
+<p align="center"><img src="docs/dit-block.svg" alt="The ST-DiT and one of its blocks" width="85%"></p>
+<p align="center"><em>Figure 2. The ST-DiT and one of its 12 blocks. Spatial attention, causal temporal attention and the feedforward layer are each modulated by scale, shift and gate values regressed from the noise level and the action (adaLN-Zero).</em></p>
 
 - **Tokenizer** (`wm/vae.py`): a convolutional autoencoder that maps a 256x144 frame to an 8x36x64 latent and decodes
   one of the game's 252 palette colours per pixel.
