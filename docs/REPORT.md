@@ -66,7 +66,7 @@ The fine phase starts from the coarse weights, grown with `wm/grow.py`, and ends
 so errors pile up less in play. AdamW (beta 0.9 and 0.99, weight decay 0.01), bf16, EMA 0.9999, one-thousand-step
 warm-up.
 
-Training ran on one rented GPU: about 38 H100-equivalent hours in all (about $110 at RunPod's $2.89 per H100-hour), 29
+Training ran on online cloud GPUs: about 38 H100-equivalent hours in all (about $110 at $2.89 per H100-hour), 29
 of them (about $84) on the world model. The curves are in the Weights & Biases project `meloryn`.
 
 ## Play

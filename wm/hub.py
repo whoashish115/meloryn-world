@@ -127,7 +127,7 @@ level is played inside the network with no game engine. The method, training and
 | Frames | 256x144, 252-colour palette, 20 fps, 12 actions |
 | Memory | {ctx} frames, {tokens} tokens per frame |
 | Speed | about 10 frames/s on an RTX 3050 with 2 drawing steps (the game runs at 20) |
-| Training | about 38 H100-equivalent hours (about $110 at RunPod's $2.89 per H100-hour), 95M frames |
+| Training | about 38 H100-equivalent hours on online cloud GPUs (about $110 at $2.89 per H100-hour), 95M frames |
 
 ## Results
 

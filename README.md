@@ -42,7 +42,7 @@ loop, a whole level is played inside the network with no game engine running.
 - Trained on 95 million frames generated on the fly by the game itself, with no stored dataset.
 - 99.0% of pixels right eight frames ahead, and the heroine drawn correctly 99.6% of the time one frame ahead.
 - Plays at about 10 frames per second on an RTX 3050.
-- About 38 H100-equivalent hours of training (about $110), with scripts that run the whole pipeline on one RunPod H100.
+- About 38 H100-equivalent hours of training on online cloud GPUs (about $110), with scripts that run the whole pipeline on one RunPod H100.
 
 ## Results
 

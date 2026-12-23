@@ -1,121 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 310" width="1120" height="310" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Meloryn world model: past frames are encoded once and cached as keys and values; the diffusion transformer, steered by the noise level and the action, turns a noisy latent into a velocity; two Euler steps and the decoder give the next frame, which joins the context.">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
-    </marker>
-    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#c8478f"/>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#333"/>
     </marker>
   </defs>
-  <style>
-    .t { font-size: 15px; font-weight: 700; fill: #1c1b22; }
-    .s { font-size: 12.5px; fill: #55535f; }
-    .h { font-size: 22px; font-weight: 800; fill: #1c1b22; }
-    .sub { font-size: 14px; fill: #55535f; }
-    .lab { font-size: 12.5px; fill: #4f46e5; font-weight: 600; }
-    .box { fill: #f5f5fb; stroke: #c7c9e0; stroke-width: 1.5; }
-    .tok { fill: #eef2ff; stroke: #4f46e5; stroke-width: 1.5; }
-    .in { fill: #fdf0f7; stroke: #c8478f; stroke-width: 1.5; }
-    .net { fill: #f7f6ff; stroke: #5654c4; stroke-width: 2; }
-    .blk { fill: #ffffff; stroke: #5654c4; stroke-width: 1.5; }
-    .ln { stroke: #4f46e5; stroke-width: 2; fill: none; }
-    .lnp { stroke: #c8478f; stroke-width: 2; fill: none; }
-  </style>
+  <rect width="1120" height="310" fill="#fff"/>
 
-  <rect x="0" y="0" width="1100" height="620" rx="14" fill="#ffffff"/>
+  <!-- the loop: the new frame joins the context -->
+  <path d="M1050,42 V16 H60 V38" fill="none" stroke="#333" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="555" y="12" font-size="11.5" fill="#555" text-anchor="middle">append to context, 20 frames per second</text>
 
-  <text class="h" x="40" y="46">Meloryn world model</text>
-  <text class="sub" x="40" y="70">One frame of play: the last 31 frames and the button being pressed give the next frame.</text>
+  <!-- past frames -->
+  <g fill="#fff" stroke="#333" stroke-width="1.1">
+    <rect x="28" y="40" width="64" height="38"/>
+    <rect x="24" y="44" width="64" height="38"/>
+    <rect x="20" y="48" width="64" height="38"/>
+  </g>
+  <text x="52" y="104" font-size="13" text-anchor="middle" fill="#222">x<tspan font-size="9.5" dy="3">t−31 … t−1</tspan></text>
+  <text x="52" y="119" font-size="11" text-anchor="middle" fill="#777">256 × 144</text>
+  <line x1="94" y1="63" x2="118" y2="63" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
 
-  <!-- row 1: the context -->
-  <rect class="box" x="40" y="100" width="180" height="70" rx="8"/>
-  <text class="t" x="130" y="130" text-anchor="middle">Past frames</text>
-  <text class="s" x="130" y="151" text-anchor="middle">31 × 256×144, palette indices</text>
+  <!-- encoder (narrows) -->
+  <path d="M122,40 L170,50 L170,76 L122,86 z" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="146" y="68" font-size="13" text-anchor="middle" fill="#222">E</text>
+  <text x="146" y="104" font-size="11" text-anchor="middle" fill="#777">encoder</text>
+  <line x1="172" y1="63" x2="194" y2="63" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
 
-  <rect class="tok" x="252" y="100" width="180" height="70" rx="8"/>
-  <text class="t" x="342" y="130" text-anchor="middle">Tokenizer encoder</text>
-  <text class="s" x="342" y="151" text-anchor="middle">convolutional, 32-64-128</text>
+  <!-- context latents -->
+  <g fill="#fff" stroke="#333" stroke-width="1.1">
+    <rect x="206" y="48" width="30" height="24"/>
+    <rect x="202" y="52" width="30" height="24"/>
+    <rect x="198" y="56" width="30" height="24"/>
+  </g>
+  <text x="217" y="104" font-size="13" text-anchor="middle" fill="#222">z<tspan font-size="9.5" dy="3">&lt;t</tspan></text>
+  <text x="217" y="119" font-size="11" text-anchor="middle" fill="#777">8 × 36 × 64</text>
 
-  <rect class="box" x="464" y="100" width="180" height="70" rx="8"/>
-  <text class="t" x="554" y="130" text-anchor="middle">Context latents</text>
-  <text class="s" x="554" y="151" text-anchor="middle">31 × 8×36×64</text>
+  <!-- cached keys and values into temporal attention -->
+  <path d="M240,60 H518 V108" fill="none" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <text x="380" y="53" font-size="11.5" fill="#555" text-anchor="middle">keys, values (computed once, cached)</text>
 
-  <rect class="box" x="676" y="100" width="180" height="70" rx="8"/>
-  <text class="t" x="766" y="130" text-anchor="middle">Patchify 2×2</text>
-  <text class="s" x="766" y="151" text-anchor="middle">576 tokens per frame</text>
+  <!-- noisy latent -->
+  <rect x="120" y="128" width="100" height="34" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="170" y="150" font-size="13" text-anchor="middle" fill="#222">z<tspan font-size="9.5" dy="3">t</tspan><tspan font-size="9.5" dy="-9">τ</tspan></text>
+  <text x="170" y="180" font-size="11" text-anchor="middle" fill="#777">noisy next latent</text>
+  <line x1="222" y1="145" x2="334" y2="145" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <text x="264" y="138" font-size="11" fill="#555" text-anchor="middle">576 tokens</text>
 
-  <rect class="box" x="888" y="100" width="180" height="70" rx="8"/>
-  <text class="t" x="978" y="130" text-anchor="middle">Cached keys, values</text>
-  <text class="s" x="978" y="151" text-anchor="middle">each past frame encoded once</text>
+  <!-- diffusion transformer -->
+  <rect x="310" y="88" width="400" height="140" fill="#f2f2fa" stroke="#3d3d8f" stroke-width="1.5"/>
+  <text x="322" y="104" font-size="12" font-weight="bold" fill="#3d3d8f">Diffusion transformer, 180M</text>
+  <text x="698" y="104" font-size="12" font-weight="bold" fill="#3d3d8f" text-anchor="end">× 12</text>
+  <g fill="#fff" stroke="#333" stroke-width="1.1">
+    <rect x="336" y="126" width="112" height="38"/>
+    <rect x="460" y="110" width="116" height="54"/>
+    <rect x="588" y="126" width="100" height="38"/>
+  </g>
+  <text x="392" y="149" font-size="12.5" text-anchor="middle" fill="#222">spatial attention</text>
+  <text x="518" y="135" font-size="12.5" text-anchor="middle" fill="#222">causal temporal</text>
+  <text x="518" y="151" font-size="12.5" text-anchor="middle" fill="#222">attention</text>
+  <text x="638" y="149" font-size="12.5" text-anchor="middle" fill="#222">MLP</text>
+  <line x1="448" y1="145" x2="458" y2="145" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <line x1="576" y1="145" x2="586" y2="145" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <!-- adaLN modulation of every sublayer -->
+  <rect x="336" y="190" width="352" height="24" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="512" y="206" font-size="12" text-anchor="middle" fill="#222">adaLN-Zero: scale, shift, gate</text>
+  <g stroke="#333" stroke-width="1.1" marker-end="url(#a)">
+    <line x1="392" y1="190" x2="392" y2="166"/>
+    <line x1="518" y1="190" x2="518" y2="166"/>
+    <line x1="638" y1="190" x2="638" y2="166"/>
+  </g>
 
-  <path class="ln" d="M220,135 L248,135" marker-end="url(#arrow)"/>
-  <path class="ln" d="M432,135 L460,135" marker-end="url(#arrow)"/>
-  <path class="ln" d="M644,135 L672,135" marker-end="url(#arrow)"/>
-  <path class="ln" d="M856,135 L884,135" marker-end="url(#arrow)"/>
-  <path class="ln" d="M978,170 L978,226" marker-end="url(#arrow)"/>
-  <text class="lab" x="988" y="204">context</text>
+  <!-- conditioning: noise level and button -->
+  <rect x="400" y="252" width="98" height="28" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="449" y="270" font-size="12.5" text-anchor="middle" fill="#222">noise level τ</text>
+  <rect x="526" y="252" width="98" height="28" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="575" y="270" font-size="12.5" text-anchor="middle" fill="#222">action a<tspan font-size="9.5" dy="3">t</tspan></text>
+  <g stroke="#333" stroke-width="1.1" marker-end="url(#a)">
+    <line x1="449" y1="252" x2="449" y2="216"/>
+    <line x1="575" y1="252" x2="575" y2="216"/>
+  </g>
+  <text x="575" y="296" font-size="11" text-anchor="middle" fill="#777">1 of 12 buttons</text>
 
-  <!-- the diffusion transformer -->
-  <rect class="net" x="252" y="230" width="816" height="190" rx="10"/>
-  <text class="t" x="272" y="258">Diffusion transformer</text>
-  <text class="s" x="452" y="258">12 blocks · width 768 · 12 heads · 180M parameters</text>
-
-  <rect class="blk" x="272" y="276" width="236" height="64" rx="7"/>
-  <text class="t" x="390" y="303" text-anchor="middle">Spatial attention</text>
-  <text class="s" x="390" y="323" text-anchor="middle">within the frame</text>
-
-  <rect class="blk" x="530" y="276" width="290" height="64" rx="7"/>
-  <text class="t" x="675" y="303" text-anchor="middle">Causal temporal attention</text>
-  <text class="s" x="675" y="323" text-anchor="middle">to the past frames, rotary positions</text>
-
-  <rect class="blk" x="842" y="276" width="130" height="64" rx="7"/>
-  <text class="t" x="907" y="313" text-anchor="middle">MLP</text>
-
-  <text class="t" x="1020" y="313" text-anchor="middle">× 12</text>
-  <path class="ln" d="M508,308 L526,308" marker-end="url(#arrow)"/>
-  <path class="ln" d="M820,308 L838,308" marker-end="url(#arrow)"/>
-
-  <rect class="in" x="272" y="356" width="776" height="44" rx="7"/>
-  <text class="t" x="660" y="383" text-anchor="middle">adaLN-Zero: scale and shift every block from the noise level t and the action a</text>
-
-  <!-- inputs on the left -->
-  <rect class="box" x="40" y="250" width="180" height="62" rx="8"/>
-  <text class="t" x="130" y="276" text-anchor="middle">Noisy next frame</text>
-  <text class="s" x="130" y="296" text-anchor="middle">x at level t, 8×36×64</text>
-  <path class="ln" d="M220,281 L248,281" marker-end="url(#arrow)"/>
-
-  <rect class="in" x="40" y="326" width="180" height="56" rx="8"/>
-  <text class="t" x="130" y="349" text-anchor="middle">Action a</text>
-  <text class="s" x="130" y="368" text-anchor="middle">12 buttons + none</text>
-  <rect class="in" x="40" y="394" width="180" height="44" rx="8"/>
-  <text class="t" x="130" y="421" text-anchor="middle">Noise level t</text>
-  <path class="lnp" d="M220,354 L248,370" marker-end="url(#arrow-pink)"/>
-  <path class="lnp" d="M220,416 L248,388" marker-end="url(#arrow-pink)"/>
-
-  <!-- row 3: from velocity to the next frame -->
-  <rect class="box" x="888" y="470" width="180" height="70" rx="8"/>
-  <text class="t" x="978" y="500" text-anchor="middle">Velocity v</text>
-  <text class="s" x="978" y="521" text-anchor="middle">rectified flow</text>
-  <path class="ln" d="M978,420 L978,466" marker-end="url(#arrow)"/>
-
-  <rect class="box" x="676" y="470" width="180" height="70" rx="8"/>
-  <text class="t" x="766" y="500" text-anchor="middle">2 Euler steps</text>
-  <text class="s" x="766" y="521" text-anchor="middle">t from 1 to 0</text>
-  <path class="ln" d="M888,505 L860,505" marker-end="url(#arrow)"/>
-
-  <rect class="tok" x="464" y="470" width="180" height="70" rx="8"/>
-  <text class="t" x="554" y="500" text-anchor="middle">Tokenizer decoder</text>
-  <text class="s" x="554" y="521" text-anchor="middle">252-way colour per pixel</text>
-  <path class="ln" d="M676,505 L648,505" marker-end="url(#arrow)"/>
-
-  <rect class="box" x="252" y="470" width="180" height="70" rx="8"/>
-  <text class="t" x="342" y="500" text-anchor="middle">Next frame</text>
-  <text class="s" x="342" y="521" text-anchor="middle">256×144, exact pixel art</text>
-  <path class="ln" d="M464,505 L436,505" marker-end="url(#arrow)"/>
-
-  <!-- the new frame joins the context -->
-  <path class="ln" d="M252,505 L24,505 L24,135 L36,135" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
-  <text class="lab" x="36" y="562">The new frame joins the context, and the loop repeats 20 times per second of game.</text>
-
-  <text class="s" x="40" y="596">Training: rectified flow with a separate noise level per frame (diffusion forcing); cells with Lumi, monsters or motes weigh 9× in the loss.</text>
+  <!-- velocity and Euler steps -->
+  <line x1="710" y1="145" x2="742" y2="145" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <rect x="746" y="128" width="58" height="34" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="775" y="150" font-size="13" text-anchor="middle" fill="#222">v̂</text>
+  <text x="775" y="180" font-size="11" text-anchor="middle" fill="#777">velocity</text>
+  <line x1="804" y1="145" x2="826" y2="145" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <rect x="830" y="128" width="100" height="34" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="880" y="150" font-size="12.5" text-anchor="middle" fill="#222">2 Euler steps</text>
+  <text x="880" y="180" font-size="11" text-anchor="middle" fill="#777">τ: 1 → 0.5 → 0</text>
+  <!-- decoder and next frame -->
+  <path d="M880,128 V63 H948" fill="none" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <text x="906" y="56" font-size="13" text-anchor="middle" fill="#222">ẑ<tspan font-size="9.5" dy="3">t</tspan></text>
+  <path d="M952,50 L1000,40 L1000,86 L952,76 z" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="976" y="68" font-size="13" text-anchor="middle" fill="#222">D</text>
+  <text x="976" y="104" font-size="11" text-anchor="middle" fill="#777">decoder</text>
+  <line x1="1002" y1="63" x2="1022" y2="63" stroke="#333" stroke-width="1.1" marker-end="url(#a)"/>
+  <rect x="1026" y="44" width="64" height="38" fill="#fff" stroke="#333" stroke-width="1.1"/>
+  <text x="1058" y="104" font-size="13" text-anchor="middle" fill="#222">x<tspan font-size="9.5" dy="3">t</tspan></text>
+  <text x="1058" y="119" font-size="11" text-anchor="middle" fill="#777">252-colour pixels</text>
 </svg>
