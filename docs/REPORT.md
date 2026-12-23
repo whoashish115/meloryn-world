@@ -36,7 +36,7 @@ phases the model saw about 95 million frames.
 
 ![Overview of the Meloryn world model](overview.svg)
 
-*Figure 1. Overview. Past frames are encoded to latents. Given the action and the noise level τ, the ST-DiT denoises the next latent in two Euler steps, and the decoder turns it into the next frame, which joins the past frames.*
+*Figure 1. One frame of play. Reading the key-value cache of the 31 past frames, and given the action and the noise level τ, the ST-DiT turns noise into the next latent in two Euler steps; the decoder draws it on screen. One more pass of the new latent, with a little noise, adds its keys and values to the cache. The encoder is used only at the start of a dream, to fill the cache from real frames.*
 
 ## Tokenizer
 
