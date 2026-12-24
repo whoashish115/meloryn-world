@@ -42,7 +42,10 @@ function fitChats() {
   for (const c of document.querySelectorAll(".chat")) {
     let size = 13;
     c.style.fontSize = `${size}px`;
-    const out = () => { const r = c.getBoundingClientRect(); return r.bottom > innerHeight - 6 || r.top < 6; };
+    const out = () => {                                                      // the name tag sticks out above the box: it must fit too
+      const r = c.getBoundingClientRect(), tag = c.querySelector("b")?.getBoundingClientRect();
+      return r.bottom > innerHeight - 6 || Math.min(r.top, tag?.top ?? r.top) < 6;
+    };
     while (out() && size > 8) { size -= 0.5; c.style.fontSize = `${size}px`; }
   }
 }
