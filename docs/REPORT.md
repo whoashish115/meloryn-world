@@ -77,7 +77,7 @@ so errors pile up less in play. AdamW (beta 0.9 and 0.99, weight decay 0.01), bf
 warm-up.
 
 Training ran on online cloud GPUs: about 38 H100-equivalent hours in all (about $110 at $2.89 per H100-hour), 29
-of them (about $84) on the world model. The curves are in the Weights & Biases project `meloryn`.
+of them (about $84) on the world model. The curves are in the Weights & Biases project [Meloryn-S-180M](https://wandb.ai/whoashish115-base/Meloryn-S-180M).
 
 ## Play
 
