@@ -19,7 +19,7 @@ import time
 import numpy as np
 import torch
 import torch.nn.functional as F
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from game import PALETTE, SCREEN_H, SCREEN_W
 from wm.data import biome_clips, make_loader, fixed_clips, hero_frames
@@ -126,13 +126,25 @@ def save_strip(real, made, path, scale=2):
 WORLDS = ("meadow", "night", "forest", "stone", "desert", "snow", "space", "castle")
 
 
+_PIXEL_FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "play", "dream", "media", "fonts", "pixelify.woff2")
+
+
+def label_font():
+    """The page's pixel font at 16 px, where one font pixel is two image pixels: stays sharp when the GIF is scaled.
+    Falls back to Pillow's own font where play/ is not copied (the training pod)."""
+    try:
+        return ImageFont.truetype(_PIXEL_FONT, 16)
+    except OSError:
+        return ImageFont.load_default()
+
+
 def grid8(real, made, note="model"):
     """real, made: (8, H, W) uint8 index frames, one per world -> one picture: 4 x 2 worlds, each the real game above the model."""
-    bar, gap = 12, 3
+    head, bar, gap = 22, 20, 3
     w, h = SCREEN_W + gap, bar + 2 * SCREEN_H + 2 * gap
-    a = np.full((2 * h + gap, 4 * w + gap), 254, np.uint8)
+    a = np.full((head + 2 * h + gap, 4 * w + gap), 254, np.uint8)
     for b in range(8):
-        x, y = gap + (b % 4) * w, gap + (b // 4) * h + bar
+        x, y = gap + (b % 4) * w, head + gap + (b // 4) * h + bar
         for k, f in enumerate((real[b], made[b])):
             f = f.cpu().numpy() if torch.is_tensor(f) else f
             a[y + k * (SCREEN_H + 1):y + k * (SCREEN_H + 1) + SCREEN_H, x:x + SCREEN_W] = f
@@ -140,9 +152,14 @@ def grid8(real, made, note="model"):
     pal = np.zeros((256, 3), np.uint8)
     pal[:len(PALETTE)], pal[254], pal[255] = PALETTE, (26, 20, 44), 255
     im.putpalette(pal.tobytes())
-    d = ImageDraw.Draw(im)
+    d, font = ImageDraw.Draw(im), label_font()
+    d.fontmode = "1"                                                                       # no smoothing: two colours only
+    def put(x, top, height, text):
+        t, bt = font.getbbox("Mg")[1::2]
+        d.text((x, top + (height - (bt - t)) // 2 - t), text.replace(" ", "  "), fill=255, font=font)   # its spaces are narrow
+    put(gap + 2, 0, head + gap, f"top: real game    bottom: {note}")
     for b in range(8):
-        d.text((gap + 2 + (b % 4) * w, (b // 4) * h + 1), f"{b + 1} {WORLDS[b]}   top: real game   bottom: {note}", fill=255)
+        put(gap + 2 + (b % 4) * w, head + gap + (b // 4) * h, bar, f"{b + 1} {WORLDS[b]}")
     return im
 
 
