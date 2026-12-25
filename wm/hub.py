@@ -209,7 +209,7 @@ def build_model(out, repo, vae_path, model_path, license_, report_path=None, sam
                     shutil.copy(os.path.join(root, g), f"{out}/samples/{g}")
                     gifs.append(g)
         gifs.sort(key=lambda g: g != "worlds.gif")                      # the eight-world picture first
-    shown = []                                                             # the best clip of every world (play/space_clips.py)
+    shown = []                                                             # the best clip of every world (play/example_clips.py)
     index = os.path.join(examples or "", "clips.json")
     if examples and os.path.isfile(index):
         os.makedirs(f"{out}/examples")
@@ -259,11 +259,11 @@ def build_space(out, model_repo, license_):
     _copy_code(out)
     shutil.copy(os.path.join(ROOT, "play", "hf_space.py"), f"{out}/app.py")
     shutil.copy(os.path.join(ROOT, "play", "dream", "media", "art", "head.png"), f"{out}/head.png")    # logo and tab icon
-    clips = os.path.join(ROOT, "play", "space_clips")                     # made by play/space_clips.py on a GPU
+    clips = os.path.join(ROOT, "play", "example_clips")                   # made by play/example_clips.py on a GPU
     if os.path.isfile(os.path.join(clips, "clips.json")):
-        shutil.copytree(clips, f"{out}/space_clips")
+        shutil.copytree(clips, f"{out}/example_clips")
     else:
-        print("no play/space_clips yet: the Space will only show the real game until you run play/space_clips.py")
+        print("no play/example_clips yet: the Space will only show the real game until you run play/example_clips.py")
     _write(f"{out}/requirements.txt", "torch>=2.3\nnumpy>=1.26\npillow>=10\nsafetensors\nhuggingface_hub\n")
     _write(f"{out}/README.md", f"""---
 title: Meloryn World
@@ -321,7 +321,7 @@ def main():
     ap.add_argument("--samples", help="folder of real|dream GIFs")
     ap.add_argument("--report-base", help="model: the coarse model's report, shown next to the final one")
     ap.add_argument("--github", default="https://github.com/whoashish115/meloryn-world", help="model: where the code lives")
-    ap.add_argument("--examples", default=os.path.join(ROOT, "play", "space_clips"), help="model: folder made by play/space_clips.py")
+    ap.add_argument("--examples", default=os.path.join(ROOT, "play", "example_clips"), help="model: folder made by play/example_clips.py")
     ap.add_argument("--space-repo", help="model: the Space to link")
     ap.add_argument("--wandb", default="https://wandb.ai/whoashish115-base/Meloryn-S-180M", help="model: the training curves")
     ap.add_argument("--site", default="https://github.com/whoashish115/meloryn-world-site", help="model: the project page")

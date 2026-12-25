@@ -7,11 +7,11 @@ How to set up, play, train, evaluate and publish. For the method and the results
 ```
 game/                 the game: numpy, headless, plus the scripted players
 wm/                   the world model: tokenizer, diffusion transformer, training, evaluation, fast play, backups
-play/                 play_game.py    the real game
-                      play_wm.py      the dream in a window
-                      serve_wm.py     the dream in a browser (page in play/dream/)
-                      hf_space.py     the Hugging Face Space
-                      space_clips.py  the example clips
+play/                 play_game.py      the real game
+                      play_wm.py        the dream in a window
+                      serve_wm.py       the dream in a browser (page in play/dream/)
+                      hf_space.py       the Hugging Face Space
+                      example_clips.py  the real-vs-dream example clips of every world (the Space and the model card)
 runpod.ps1, runpod/   train on one rented RunPod H100, from your PC
 docs/                 this guide, the report and the example clips
 previews/             art previews
@@ -82,7 +82,7 @@ The first command writes `report.json` and the eight-world GIF. Every metric and
 Uploads happen only with your own login (`hf auth login`), and everything stays private unless you add `--public`.
 
 ```powershell
-python play\space_clips.py      # on a GPU: the best real-vs-dream clip of every world
+python play\example_clips.py    # on a GPU: the best real-vs-dream clip of every world
 python -m wm.hub model --repo USER/Meloryn-S-180M --vae runs\play\vae.pt --model runs\play\ema_fp16.pt --report runs\sharp\eval\report.json --samples runs\sharp\eval --push --license apache-2.0
 python -m wm.hub space --repo USER/Meloryn-World --model-repo USER/Meloryn-S-180M --push --license apache-2.0
 ```

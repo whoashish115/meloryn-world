@@ -1,9 +1,9 @@
 """The clips the Space shows: for every world, several 4-second runs of the real game next to the model's dream of the
 same buttons, scored, and the best few kept as small GIFs (one game pixel per GIF pixel; the page scales them up).
 
-    python play/space_clips.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt          # needs a CUDA GPU
+    python play/example_clips.py --model runs/play/ema_fp16.pt --vae runs/play/vae.pt          # needs a CUDA GPU
 
-Writes play/space_clips/<world>-<n>.gif and clips.json. Score: share of pixels the dream gets right, times the share of
+Writes play/example_clips/<world>-<n>.gif and clips.json. Score: share of pixels the dream gets right, times the share of
 frames where Lumi is still drawn (a pretty dream that lost the heroine is not a good example).
 """
 import argparse
@@ -61,7 +61,7 @@ def main():
     ap.add_argument("--keep", type=int, default=3, help="best clips kept per world")
     ap.add_argument("--seconds", type=float, default=4)
     ap.add_argument("--steps", type=int, default=2)
-    ap.add_argument("--out", default=os.path.join(HERE, "space_clips"))
+    ap.add_argument("--out", default=os.path.join(HERE, "example_clips"))
     a = ap.parse_args()
     dev = dev_default()
     amp_setup(dev)

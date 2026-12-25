@@ -269,8 +269,8 @@ def on_real(seed):
     return real_game(seed, 4), status("The real game: 4 seconds of the scripted player that made the training data.")
 
 
-# the best real-vs-dream clips of every world, made ahead of time on a GPU (play/space_clips.py)
-CLIP_DIR = os.path.join(HERE, "space_clips")
+# the best real-vs-dream clips of every world, made ahead of time on a GPU (play/example_clips.py)
+CLIP_DIR = os.path.join(HERE, "example_clips")
 try:
     CLIPS = json.load(open(os.path.join(CLIP_DIR, "clips.json"), encoding="utf-8"))
 except (OSError, ValueError):

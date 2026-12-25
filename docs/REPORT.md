@@ -7,7 +7,7 @@ generates the next frame. Run in a loop, it lets a level be played inside the ne
 ## Examples
 
 Left: the real game. Right: the model's dream of the same button presses. Each clip is the best of six 4-second tries
-in its world, made with `play/space_clips.py`.
+in its world, made with `play/example_clips.py`.
 
 | | |
 | --- | --- |
