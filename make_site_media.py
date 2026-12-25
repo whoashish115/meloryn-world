@@ -1,6 +1,6 @@
 """Regenerate every image the website uses from the real game (run after any art change).
 
-    python make_site_media.py            # writes to ..\\meloryn-site\\public\\media and previews\\
+    python make_site_media.py            # writes to ..\\meloryn-site\\public\\media
 """
 import os
 import sys
@@ -14,7 +14,6 @@ from game import heroine as HERO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "meloryn-site", "public", "media")
-PREV = os.path.join(HERE, "previews")
 TP = A.TP
 
 
@@ -121,9 +120,7 @@ def main():
     for i, t in enumerate(tiles):
         put(kit, t, 2 + i * 18, 2)
     for name, idx, sc in (("lumi_final", sheet, 8), ("kit", kit, 6), ("world_themes", worlds(), 2)):
-        im = up(idx, sc)
-        im.save(f"{OUT}/{name}.png")
-        im.save(f"{PREV}/{name}.png")
+        up(idx, sc).save(f"{OUT}/{name}.png")
     print("media written to", os.path.abspath(OUT))
 
 

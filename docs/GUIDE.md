@@ -14,7 +14,6 @@ play/                 play_game.py      the real game
                       example_clips.py  the real-vs-dream example clips of every world (the Space and the model card)
 runpod.ps1, runpod/   train on one rented RunPod H100, from your PC
 docs/                 this guide, the report and the example clips
-previews/             art previews
 make_site_media.py    pictures and GIFs for the project page
 ```
 

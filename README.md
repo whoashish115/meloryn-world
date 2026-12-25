@@ -140,7 +140,6 @@ wm/                   tokenizer, diffusion transformer, training, evaluation, fa
 play/                 the real game, the dream in a window or a browser, the Hugging Face Space, the example clips
 runpod.ps1, runpod/   training on one rented RunPod H100
 docs/                 the technical report, the guide, the figures and the README media (docs/media)
-previews/             art previews
 make_site_media.py    pictures and GIFs for the project page
 ```
 
