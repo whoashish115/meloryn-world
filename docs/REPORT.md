@@ -121,9 +121,12 @@ Over 20 s of free play against the real game with the same keys, on an RTX 3050:
 With one step every new part of the world is the model's average guess, and the average of a gap, a monster, a block
 and nothing looks like plain ground. Alternating one and two steps did not help (0.25 motes per picture).
 
-This comparison used 2 clips. The automatic 20-second test below uses 8 other clips and, for 2 steps, counted far fewer
-motes (0.1 per picture against 3.1 in the real game). The two measurements disagree on motes; the default of 2 steps
-was chosen from the hands-on comparison and from watching play, where 1 step visibly empties the road.
+This comparison used 2 clips. The automatic 20-second test below uses 8 other clips and, for 2 steps, counted only 0.1
+motes per picture against 3.1 in the real game. That figure is noise, not a real difference: motes come in clusters,
+so in each clip the count is either 0 or between 10 and 21, and an 8-clip average swings widely from one run to the next.
+Rerunning the same 8 clips gave 6.5 motes per picture with the evaluation's sampler and 5.8 with the faster one used for
+play (real game 3.1). Both agree with the hands-on 6.3: with 2 steps the model draws somewhat more motes than the game,
+not fewer, and the two samplers behave the same.
 
 ## Full evaluation
 
@@ -188,12 +191,13 @@ to the real game under the same keys. *Intact* is the share of pixels that survi
 | Coarse | 2 | 0.04 | 73.8% (91.2%) | 99.92 / 99.84 / 98.55% | | |
 | Coarse | 4 | 0.04 | 47.9% (91.2%) | 99.91 / 99.83 / 99.18% | | |
 | Final | 1 | 0.04 | 84.8% (90.4%) | 99.77 / 99.82 / 99.81% | 0.000 (0.287) | 2.5 (3.1) |
-| Final | 2 | 0.04 | 86.0% (90.4%) | 99.97 / 99.97 / 99.77% | 0.138 (0.287) | 0.1 (3.1) |
+| Final | 2 | 0.04 | 86.0% (90.4%) | 99.97 / 99.97 / 99.77% | 0.138 (0.287) | 0.1* (3.1) |
 | Final | 4 | 0.04 | 96.0% (90.4%) | 99.95 / 99.92 / 99.87% | 0.500 (0.287) | 8.8 (3.1) |
 | Final | 2 | 0.10 | 100.0% (90.4%) | 99.97 / 99.96 / 99.92% | 0.125 (0.287) | 7.9 (3.1) |
 | Final | 4 | 0.10 | 97.7% (90.4%) | 99.97 / 99.95 / 99.91% | 0.175 (0.287) | 6.4 (3.1) |
 
-The coarse report predates the heart and mote counts.
+The coarse report predates the heart and mote counts. *A rerun of the same clips gave 6.5 (5.8 with the play-time
+sampler); the per-clip counts are 0 or 10 to 21, so this column is noisy (see the drawing-steps section).
 
 ### Speed
 
