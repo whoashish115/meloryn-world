@@ -179,7 +179,7 @@ vae, model = load_release(snapshot_download("{repo}"))
 
 ## License
 
-{license_}. The game, its art, the levels, the code and the weights are original work made for this project.
+{license_}. The game, its art, the levels, the code and the weights are all original work.
 """
 
 

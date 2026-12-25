@@ -162,4 +162,4 @@ make_site_media.py    pictures and GIFs for the project page
 ## License
 
 Released under the [Apache License 2.0](LICENSE): the code, the game, its art and levels, and the model weights on
-Hugging Face. All of it is original work made for this project.
+Hugging Face. All of it is original work.
