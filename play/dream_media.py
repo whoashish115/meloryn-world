@@ -19,9 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def media(out):
     art, fonts = os.path.join(out, "art"), os.path.join(out, "fonts")
-    for d in (art, fonts):
-        shutil.rmtree(d, ignore_errors=True)
-        os.makedirs(d)
+    os.makedirs(art, exist_ok=True)                    # only overwrite what this makes: the girls and the head are hand-drawn
+    shutil.rmtree(fonts, ignore_errors=True)
+    os.makedirs(fonts)
 
     def save(idx, name):
         px = np.zeros((*idx.shape, 4), np.uint8)

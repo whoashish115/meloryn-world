@@ -164,7 +164,7 @@ def event_test(model, vae, device, dtype, steps=4):
 
 def lumi_colors(n=60):
     """Palette indices that (almost) only Lumi uses, and how many such pixels a normal frame has."""
-    inside, total, per_frame = np.zeros(256), np.zeros(256), []
+    inside, total = np.zeros(256), np.zeros(256)
     g, p = Game(8000), ScriptedPlayer(np.random.default_rng(0))
     frames = []
     while len(frames) < n:

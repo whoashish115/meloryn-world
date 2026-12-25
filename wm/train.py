@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw
 from game import PALETTE, SCREEN_H, SCREEN_W
 from wm.data import biome_clips, make_loader, fixed_clips, hero_frames
 from wm.diffusion import dream_history, flow_loss, rollout
-from wm.dit import WorldModel, DIT_CONFIGS, dit_from_cfg, count_params
+from wm.dit import WorldModel, DIT_CONFIGS, count_params
 from wm.tracking import Tracker
 from wm.vae import FrameVAE, VAE_CONFIGS, vae_to_ckpt, vae_from_ckpt
 from dataclasses import asdict
