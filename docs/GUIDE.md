@@ -12,9 +12,10 @@ play/                 play_game.py      the real game
                       serve_wm.py       the dream in a browser (page in play/dream/)
                       hf_space.py       the Hugging Face Space
                       example_clips.py  the real-vs-dream example clips of every world (the Space and the model card)
+                      dream_media.py    the dream page's title art and fonts, drawn from the game
+                      site_media.py     the project page's pictures and GIFs, drawn from the game
 runpod/               train on one rented RunPod H100, from your PC (runpod.ps1) and on the pod
 docs/                 this guide, the report and the example clips
-make_site_media.py    pictures and GIFs for the project page
 ```
 
 ## Setup

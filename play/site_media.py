@@ -1,9 +1,11 @@
 """Regenerate every image the website uses from the real game (run after any art change).
 
-    python make_site_media.py            # writes to ..\\meloryn-site\\public\\media
+    python play/site_media.py            # writes to ..\\meloryn-site\\public\\media
 """
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # the project folder: game/
 
 import numpy as np
 from PIL import Image
@@ -13,7 +15,7 @@ from game import assets as A
 from game import heroine as HERO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "meloryn-site", "public", "media")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "meloryn-site", "public", "media")
 TP = A.TP
 
 

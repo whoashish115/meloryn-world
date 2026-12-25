@@ -137,10 +137,10 @@ long free play and speed at 1, 2 and 4 drawing steps.
 ```
 game/                 the game: numpy, headless, plus the scripted players
 wm/                   tokenizer, diffusion transformer, training, evaluation, fast play, backups
-play/                 the real game, the dream in a window or a browser, the Hugging Face Space, the example clips
+play/                 the real game, the dream in a window or a browser, the Hugging Face Space, the example clips,
+                      and the pictures for the dream page and the project page
 runpod/               training on one rented RunPod H100, driven from your PC by runpod\runpod.ps1
 docs/                 the technical report, the guide, the figures and the README media (docs/media)
-make_site_media.py    pictures and GIFs for the project page
 ```
 
 ## Documentation
