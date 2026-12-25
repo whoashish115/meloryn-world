@@ -138,8 +138,9 @@ def label_font():
         return ImageFont.load_default()
 
 
-def grid8(real, made, note="model"):
-    """real, made: (8, H, W) uint8 index frames, one per world -> one picture: 4 x 2 worlds, each the real game above the model."""
+def grid8(real, made, note="model", bg=(26, 20, 44), ink=(255, 255, 255)):
+    """real, made: (8, H, W) uint8 index frames, one per world -> one picture: 4 x 2 worlds, each the real game above the model.
+    bg and ink colour the gaps and the labels (a light pair makes the day-theme copy for the project page)."""
     head, bar, gap = 22, 20, 3
     w, h = SCREEN_W + gap, bar + 2 * SCREEN_H + 2 * gap
     a = np.full((head + 2 * h + gap, 4 * w + gap), 254, np.uint8)
@@ -150,7 +151,7 @@ def grid8(real, made, note="model"):
             a[y + k * (SCREEN_H + 1):y + k * (SCREEN_H + 1) + SCREEN_H, x:x + SCREEN_W] = f
     im = Image.fromarray(a, "P")
     pal = np.zeros((256, 3), np.uint8)
-    pal[:len(PALETTE)], pal[254], pal[255] = PALETTE, (26, 20, 44), 255
+    pal[:len(PALETTE)], pal[254], pal[255] = PALETTE, bg, ink
     im.putpalette(pal.tobytes())
     d, font = ImageDraw.Draw(im), label_font()
     d.fontmode = "1"                                                                       # no smoothing: two colours only
