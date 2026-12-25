@@ -8,7 +8,7 @@
   <a href="https://huggingface.co/whoashish115/Meloryn-S-180M">Model</a> ·
   <a href="https://huggingface.co/spaces/whoashish115/Meloryn-World">Space</a> ·
   <a href="https://wandb.ai/whoashish115-base/Meloryn-S-180M">Weights &amp; Biases</a> ·
-  <a href="https://github.com/whoashish115/meloryn-world-site">Page</a> ·
+  <a href="https://meloryn.whoashish.com">Page</a> ·
   <a href="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c">Collection</a> ·
   <a href="docs/REPORT.md">Report</a>
 </p>

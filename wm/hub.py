@@ -286,7 +286,7 @@ models: [{model_repo}]
   <a href="https://huggingface.co/{model_repo}">Model</a> ·
   <a href="https://wandb.ai/whoashish115-base/Meloryn-S-180M">Weights &amp; Biases</a> ·
   <a href="https://github.com/whoashish115/meloryn-world">Code</a> ·
-  <a href="https://github.com/whoashish115/meloryn-world-site">Page</a> ·
+  <a href="https://meloryn.whoashish.com">Page</a> ·
   <a href="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c">Collection</a>
 </p>
 
@@ -324,7 +324,7 @@ def main():
     ap.add_argument("--examples", default=os.path.join(ROOT, "play", "example_clips"), help="model: folder made by play/example_clips.py")
     ap.add_argument("--space-repo", help="model: the Space to link")
     ap.add_argument("--wandb", default="https://wandb.ai/whoashish115-base/Meloryn-S-180M", help="model: the training curves")
-    ap.add_argument("--site", default="https://github.com/whoashish115/meloryn-world-site", help="model: the project page")
+    ap.add_argument("--site", default="https://meloryn.whoashish.com", help="model: the project page")
     ap.add_argument("--collection", default="https://huggingface.co/collections/whoashish115/meloryn-6b099479117a4352e659617c",
                     help="model: the collection")
     ap.add_argument("--author", help="model: author for the citation")
