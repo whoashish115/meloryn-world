@@ -116,10 +116,10 @@ long free play and speed at 1, 2 and 4 drawing steps.
 
 ## Architecture
 
-<p align="center"><img src="docs/overview.svg" alt="Overview of the Meloryn world model" width="100%"></p>
+<p align="center"><img src="docs/media/meloryn-architecture.png" alt="How Meloryn dreams a frame" width="100%"></p>
 <p align="center"><em>Figure 3. One frame of play. Reading the key-value cache of the 31 past frames, and given the action and the noise level τ, the ST-DiT turns noise into the next latent in two Euler steps; the decoder draws it on screen. One more pass of the new latent, with a little noise, adds its keys and values to the cache. The encoder is used only at the start of a dream, to fill the cache from real frames.</em></p>
 
-<p align="center"><img src="docs/dit-block.svg" alt="The ST-DiT and one of its blocks" width="85%"></p>
+<p align="center"><img src="docs/media/meloryn-st-dit-block.png" alt="Inside the ST-DiT" width="100%"></p>
 <p align="center"><em>Figure 4. The ST-DiT and one of its 12 blocks. Spatial attention, causal temporal attention and the feedforward layer are each modulated by scale, shift and gate values regressed from the noise level and the action (adaLN-Zero).</em></p>
 
 - **Tokenizer** (`wm/vae.py`): a convolutional autoencoder that maps a 256x144 frame to an 8x36x64 latent and decodes

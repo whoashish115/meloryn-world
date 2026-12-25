@@ -34,7 +34,7 @@ phases the model saw about 95 million frames.
 
 ## Architecture
 
-![Overview of the Meloryn world model](overview.svg)
+![How Meloryn dreams a frame](media/meloryn-architecture.png)
 
 *Figure 1. One frame of play. Reading the key-value cache of the 31 past frames, and given the action and the noise level τ, the ST-DiT turns noise into the next latent in two Euler steps; the decoder draws it on screen. One more pass of the new latent, with a little noise, adds its keys and values to the cache. The encoder is used only at the start of a dream, to fill the cache from real frames.*
 
@@ -50,7 +50,7 @@ exact pixel art. Rare colours count more in the loss, because Lumi covers only 0
 spatial attention within a frame, causal attention across frames with rotary positions, and an MLP, all modulated by
 adaptive layer norm from the frame's noise level and the action that produced it.
 
-![The ST-DiT and one of its blocks](dit-block.svg)
+![Inside the ST-DiT](media/meloryn-st-dit-block.png)
 
 *Figure 2. The ST-DiT and one of its 12 blocks. Spatial attention, causal temporal attention and the feedforward layer are each modulated by scale, shift and gate values regressed from the noise level and the action (adaLN-Zero).*
 
