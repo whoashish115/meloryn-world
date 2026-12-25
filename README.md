@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/meloryn-banner.gif" alt="Meloryn: the world model dreaming all eight worlds" width="100%"></p>
+<p align="center"><img src="docs/media/meloryn-banner.png" alt="Meloryn: a platformer dreamed by a neural network" width="100%"></p>
 
 <h1 align="center">Meloryn</h1>
 
