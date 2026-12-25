@@ -1,24 +1,24 @@
 <#
 Train on one RunPod H100 (80 GB) with one command per step.
 
-    .\runpod.ps1 -Login      paste your keys: RunPod, Weights & Biases, Hugging Face (hidden; stored encrypted for your
-                             Windows user only). Just Enter keeps a key that is already saved.
-    .\runpod.ps1 -Check      H100 prices and availability, and what is running now (free, changes nothing)
-    .\runpod.ps1 -Create     rent the pod (asks first: billing starts here). Tries H100 SXM, then PCIe, then NVL
-    .\runpod.ps1 -Train      upload the code and start training; it then runs without this computer. With -AutoKill the
-                             pod deletes itself after a verified final backup to Hugging Face (the RunPod key is then
-                             also stored on the pod, root only). With -FromHub it continues the run saved on Hugging Face
-    .\runpod.ps1 -Live       live scrolling log: loss, weights, speed, GPU, tests, benchmarks, time and dollars
-    .\runpod.ps1 -Dashboard  the same on one screen that refreshes
-    .\runpod.ps1 -Logs       the raw training log, live
-    .\runpod.ps1 -Update     upload changed code without stopping anything (used from the next stage or restart on)
-    .\runpod.ps1 -Status     progress, hours and dollars used
-    .\runpod.ps1 -Pull       download the checkpoint, samples and logs to runpod_out\
-    .\runpod.ps1 -Watch      -Pull every 3 hours; when training is done, download everything
-                             (add -AutoDestroy to also delete the pod after a verified download)
-    .\runpod.ps1 -Destroy    delete the pod: this is the only thing that stops the billing (a stopped pod still pays for
-                             its disk)
-    .\runpod.ps1 -Ssh        open a shell on the pod
+    .\runpod\runpod.ps1 -Login      paste your keys: RunPod, Weights & Biases, Hugging Face (hidden; stored encrypted for your
+                                    Windows user only). Just Enter keeps a key that is already saved.
+    .\runpod\runpod.ps1 -Check      H100 prices and availability, and what is running now (free, changes nothing)
+    .\runpod\runpod.ps1 -Create     rent the pod (asks first: billing starts here). Tries H100 SXM, then PCIe, then NVL
+    .\runpod\runpod.ps1 -Train      upload the code and start training; it then runs without this computer. With -AutoKill the
+                                    pod deletes itself after a verified final backup to Hugging Face (the RunPod key is then
+                                    also stored on the pod, root only). With -FromHub it continues the run saved on Hugging Face
+    .\runpod\runpod.ps1 -Live       live scrolling log: loss, weights, speed, GPU, tests, benchmarks, time and dollars
+    .\runpod\runpod.ps1 -Dashboard  the same on one screen that refreshes
+    .\runpod\runpod.ps1 -Logs       the raw training log, live
+    .\runpod\runpod.ps1 -Update     upload changed code without stopping anything (used from the next stage or restart on)
+    .\runpod\runpod.ps1 -Status     progress, hours and dollars used
+    .\runpod\runpod.ps1 -Pull       download the checkpoint, samples and logs to runpod_out\
+    .\runpod\runpod.ps1 -Watch      -Pull every 3 hours; when training is done, download everything
+                                    (add -AutoDestroy to also delete the pod after a verified download)
+    .\runpod\runpod.ps1 -Destroy    delete the pod: this is the only thing that stops the billing (a stopped pod still pays for
+                                    its disk)
+    .\runpod\runpod.ps1 -Ssh        open a shell on the pod
 
 Keys (delete them on these sites when the project is done):
     RunPod           console.runpod.io/user/settings -> API Keys (read and write)
@@ -44,7 +44,8 @@ $dir = Join-Path $env:USERPROFILE ".meloryn"     # not AppData: apps can see the
 $stateFile = Join-Path $dir "runpod_pod.json"
 $sshKey = Join-Path $dir "runpod_ed25519"
 $hosts = Join-Path $dir "runpod_known_hosts"
-$out = Join-Path $PSScriptRoot "runpod_out"
+$Root = Split-Path $PSScriptRoot -Parent                       # the project folder (this script lives in runpod\)
+$out = Join-Path $Root "runpod_out"
 $api = "https://api.runpod.io/v2"
 $home_ = "/workspace/meloryn"                    # on the pod's volume: survives a restart of the pod
 New-Item -ItemType Directory -Force $dir | Out-Null
@@ -57,7 +58,7 @@ function Protect-Key {                               # Windows ssh refuses a key
 }
 function Get-Token([string]$Name = "runpod") {
     $f = Join-Path $dir "$($Name)_token.txt"
-    if (-not (Test-Path $f)) { if ($Name -eq "runpod") { throw "No RunPod key saved yet. Run  .\runpod.ps1 -Login" } else { return "" } }
+    if (-not (Test-Path $f)) { if ($Name -eq "runpod") { throw "No RunPod key saved yet. Run  .\runpod\runpod.ps1 -Login" } else { return "" } }
     $s = Get-Content $f | ConvertTo-SecureString
     [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
 }
@@ -86,7 +87,7 @@ function Get-Offer {
 }
 function Get-Pod([string]$Id) { Invoke-Api GET "/pods/$Id" }
 function Get-Server {
-    if (-not (Test-Path $stateFile)) { throw "No pod on record. Run  .\runpod.ps1 -Create  (or -Check to see what is running)" }
+    if (-not (Test-Path $stateFile)) { throw "No pod on record. Run  .\runpod\runpod.ps1 -Create  (or -Check to see what is running)" }
     $s = Get-Content $stateFile -Raw | ConvertFrom-Json
     if (-not $s.host) {                          # -Create was interrupted before the address was known
         $p = Get-Pod $s.id
@@ -155,7 +156,7 @@ function Remove-Server {
     try { [void](Invoke-Api DELETE "/pods/$($s.id)") }
     catch { if ($_.Exception.Data["code"] -ne 404) { throw } }
     Start-Sleep 5
-    try { $p = Get-Pod $s.id; Write-Host "Still listed as '$($p.status)'. Check again in a minute with  .\runpod.ps1 -Check" }
+    try { $p = Get-Pod $s.id; Write-Host "Still listed as '$($p.status)'. Check again in a minute with  .\runpod\runpod.ps1 -Check" }
     catch {
         if ($_.Exception.Data["code"] -eq 404) { Write-Host "Pod deleted. Billing for it has stopped."; Remove-Item $stateFile }
         else { throw }
@@ -205,7 +206,7 @@ elseif ($Create) {
     Write-Host "Pod: 1x $($top.Id) ($Cloud cloud), image $Image, $VolumeGB GB volume"
     Write-Host ("Price: `${0}/h. Training budget {1} h = `${2:n2}. Ends about {3:ddd d MMM HH:mm}." -f $price, $b, ($b * $price), $end)
     Write-Host "If that H100 is taken, the next one in the list is tried: $(@($offers.Id) -join ', ')."
-    Write-Host "Billing starts now and goes on until you run  .\runpod.ps1 -Destroy  (or the pod deletes itself with -Train -AutoKill)."
+    Write-Host "Billing starts now and goes on until you run  .\runpod\runpod.ps1 -Destroy  (or the pod deletes itself with -Train -AutoKill)."
     if (-not $Yes -and (Read-Host "Type YES to create it") -ne "YES") { Write-Host "Nothing created."; return }
     if (-not (Test-Path $sshKey)) { cmd /c "ssh-keygen -q -t ed25519 -N `"`" -C meloryn -f `"$sshKey`"" }
     Protect-Key
@@ -231,17 +232,17 @@ elseif ($Create) {
     for ($i = 0; $i -lt 90; $i++) {
         Start-Sleep 10
         $x = Get-Pod $p.id
-        if ($x.status -in "ERROR", "TERMINATED") { throw "The pod went to $($x.status). Look at it on console.runpod.io, then  .\runpod.ps1 -Destroy" }
+        if ($x.status -in "ERROR", "TERMINATED") { throw "The pod went to $($x.status). Look at it on console.runpod.io, then  .\runpod\runpod.ps1 -Destroy" }
         if ($x.status -eq "RUNNING" -and $x.ssh -and $x.ssh.direct -and $x.ssh.direct.host) { break }
     }
-    if (-not ($x.ssh -and $x.ssh.direct -and $x.ssh.direct.host)) { throw "It has no SSH address after 15 minutes. Look at it on console.runpod.io, or run  .\runpod.ps1 -Destroy" }
+    if (-not ($x.ssh -and $x.ssh.direct -and $x.ssh.direct.host)) { throw "It has no SSH address after 15 minutes. Look at it on console.runpod.io, or run  .\runpod\runpod.ps1 -Destroy" }
     $st.host = $x.ssh.direct.host; $st.port = [int]$x.ssh.direct.port
     if ($x.cost) { $st.price = [double]$x.cost }
     $st | ConvertTo-Json | Set-Content $stateFile
     Remove-Item $hosts -ErrorAction SilentlyContinue
     for ($i = 0; $i -lt 60; $i++) { if ((Invoke-Remote "echo ready" -Quiet) -eq "ready") { break }; Start-Sleep 10 }
     Show-Cost
-    Write-Host "Next:  .\runpod.ps1 -Train -AutoKill   (add -FromHub to continue the run saved on Hugging Face)"
+    Write-Host "Next:  .\runpod\runpod.ps1 -Train -AutoKill   (add -FromHub to continue the run saved on Hugging Face)"
 }
 elseif ($Train) {
     $s = Get-Server
@@ -254,12 +255,12 @@ elseif ($Train) {
     $stage = Join-Path $env:TEMP "meloryn-stage"
     New-Item -ItemType Directory -Force $stage | Out-Null
     [IO.File]::WriteAllText((Join-Path $stage "settings.env"), $envText)
-    & $tarExe -czf $tgz -C $PSScriptRoot --exclude "__pycache__" game wm runpod -C $stage settings.env
+    & $tarExe -czf $tgz -C $Root --exclude "__pycache__" --exclude "runpod.ps1" game wm runpod -C $stage settings.env
     if ($LASTEXITCODE -ne 0) { throw "could not pack the code" }
     $secrets = "# keys for this training run`n"
     if (Get-Token wandb) { $secrets += "export WANDB_API_KEY=$(Get-Token wandb)`n" } else { Write-Host "no W&B key saved: training will not be tracked there" }
     if (Get-Token hf) { $secrets += "export HF_TOKEN=$(Get-Token hf)`n" } else { Write-Host "no Hugging Face token saved: no off-site backups; keep -Watch running" }
-    if ($FromHub -and -not (Get-Token hf)) { throw "-FromHub needs a Hugging Face token (.\runpod.ps1 -Login)" }
+    if ($FromHub -and -not (Get-Token hf)) { throw "-FromHub needs a Hugging Face token (.\runpod\runpod.ps1 -Login)" }
     if ($AutoKill) {
         if (-not (Get-Token hf)) { throw "-AutoKill needs a Hugging Face token: without a verified backup the pod must not delete itself" }
         $secrets += "export RUNPOD_TOKEN=$(Get-Token)`n"
@@ -277,12 +278,12 @@ elseif ($Train) {
              "(setsid nohup bash runpod/keep.sh > /dev/null 2>&1 < /dev/null &) ; sleep 3; test -f runs/keep.pid && echo started"
     $o = Invoke-Remote -InputText $secrets $start
     if ("$o" -notmatch "started") { throw "the training loop did not start: $o" }
-    Write-Host "Training started. It no longer needs this computer. Watch it live:  .\runpod.ps1 -Live"
+    Write-Host "Training started. It no longer needs this computer. Watch it live:  .\runpod\runpod.ps1 -Live"
     if (-not $AutoKill) { Write-Host "Without -AutoKill the pod keeps billing after training: download with -Pull, then -Destroy." }
 }
 elseif ($Update) {                                # new code without restarting: the next stage or restart uses it
     $tgz = Join-Path $env:TEMP "meloryn-code.tgz"
-    & $tarExe -czf $tgz -C $PSScriptRoot --exclude "__pycache__" game wm runpod
+    & $tarExe -czf $tgz -C $Root --exclude "__pycache__" --exclude "runpod.ps1" game wm runpod
     Copy-To $tgz "/workspace/code.tgz"
     Invoke-Remote "cd $home_ && cp -f runpod/settings.env /tmp/settings.env && tar xzf /workspace/code.tgz && mv -f /tmp/settings.env runpod/settings.env && sed -i 's/\r`$//' runpod/*.sh && echo updated"
 }
@@ -299,11 +300,11 @@ elseif ($Watch) {
             Show-Cost
             Write-Host "$(Get-Date -Format 'ddd HH:mm')  $state  $(Invoke-Remote "grep -h dyn_eval $home_/run.log | tail -n 1 | cut -c1-200" -Quiet)"
             if ($state -eq "FAILED") { [console]::Beep(800, 800); Write-Host "Training stopped with an error: look at runpod_out\run.log, fix it, run -Train again, or -Destroy."; Receive-Small }
-            if ($state -eq "STOPPED") { [console]::Beep(800, 800); Write-Host "The training loop is not running (did the pod restart?). Start it again with  .\runpod.ps1 -Train  (it resumes)." }
+            if ($state -eq "STOPPED") { [console]::Beep(800, 800); Write-Host "The training loop is not running (did the pod restart?). Start it again with  .\runpod\runpod.ps1 -Train  (it resumes)." }
             if ($state -eq "DONE") {
                 Receive-Small
                 if (Receive-Checkpoint) {
-                    if ($AutoDestroy) { Remove-Server } else { Write-Host "Finished and downloaded. Stop the billing now:  .\runpod.ps1 -Destroy" }
+                    if ($AutoDestroy) { Remove-Server } else { Write-Host "Finished and downloaded. Stop the billing now:  .\runpod\runpod.ps1 -Destroy" }
                     return
                 }
             }
@@ -312,7 +313,7 @@ elseif ($Watch) {
             if ((Get-Used $s) -gt [double]$s.budget + 0.5) { [console]::Beep(800, 800); Write-Host "OVER BUDGET: download and destroy the pod now." }
         }
         catch {
-            if ($_.Exception.Message -match "remote command failed|255") { Write-Host "$(Get-Date -Format HH:mm)  pod unreachable; if it deleted itself after training, check with  .\runpod.ps1 -Check" }
+            if ($_.Exception.Message -match "remote command failed|255") { Write-Host "$(Get-Date -Format HH:mm)  pod unreachable; if it deleted itself after training, check with  .\runpod\runpod.ps1 -Check" }
             else { Write-Host "$(Get-Date -Format HH:mm)  $_  (trying again)" }
         }
         Start-Sleep (60 * $EveryMinutes)
@@ -333,7 +334,7 @@ elseif ($Live -or $Logs -or $Dashboard) {
     while ($true) {
         & $sshExe -t @sshOpt -p $s.port "root@$($s.host)" $cmd
         if ($LASTEXITCODE -in 0, 130) { break }
-        Write-Host "connection lost, reconnecting in 10 s (training goes on). If the pod has finished it is gone: .\runpod.ps1 -Check"
+        Write-Host "connection lost, reconnecting in 10 s (training goes on). If the pod has finished it is gone: .\runpod\runpod.ps1 -Check"
         Start-Sleep 10
     }
 }

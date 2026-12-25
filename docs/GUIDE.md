@@ -12,7 +12,7 @@ play/                 play_game.py      the real game
                       serve_wm.py       the dream in a browser (page in play/dream/)
                       hf_space.py       the Hugging Face Space
                       example_clips.py  the real-vs-dream example clips of every world (the Space and the model card)
-runpod.ps1, runpod/   train on one rented RunPod H100, from your PC
+runpod/               train on one rented RunPod H100, from your PC (runpod.ps1) and on the pod
 docs/                 this guide, the report and the example clips
 make_site_media.py    pictures and GIFs for the project page
 ```
@@ -44,16 +44,16 @@ the bot play.
 
 ## Training on RunPod
 
-Everything on one RunPod H100, run from your PC (`.\runpod.ps1` with no options lists them all):
+Everything on one RunPod H100, run from your PC (`.\runpod\runpod.ps1` with no options lists them all):
 
 ```powershell
-.\runpod.ps1 -Login             # RunPod, W&B and Hugging Face keys, stored encrypted for your Windows user
-.\runpod.ps1 -Check             # H100 prices and availability, and anything still running
-.\runpod.ps1 -Create            # billing starts
-.\runpod.ps1 -Train -AutoKill   # -FromHub continues a run saved on Hugging Face
-.\runpod.ps1 -Live              # loss, tests, GPU, hours and dollars; Ctrl+C closes the view, training goes on
-.\runpod.ps1 -Status
-.\runpod.ps1 -Destroy           # only if the pod did not delete itself
+.\runpod\runpod.ps1 -Login             # RunPod, W&B and Hugging Face keys, stored encrypted for your Windows user
+.\runpod\runpod.ps1 -Check             # H100 prices and availability, and anything still running
+.\runpod\runpod.ps1 -Create            # billing starts
+.\runpod\runpod.ps1 -Train -AutoKill   # -FromHub continues a run saved on Hugging Face
+.\runpod\runpod.ps1 -Live              # loss, tests, GPU, hours and dollars; Ctrl+C closes the view, training goes on
+.\runpod\runpod.ps1 -Status
+.\runpod\runpod.ps1 -Destroy           # only if the pod did not delete itself
 ```
 
 On the pod (`runpod/run.sh`, kept alive by `runpod/keep.sh`): the tokenizer trains first (about 1 h, longer until
@@ -95,6 +95,6 @@ private, the Space needs a read token as its secret `HF_TOKEN`.
 | --- | --- |
 | Out of memory | the pod halves the batch by itself, or pass a smaller `-Batch` / `-BatchFine` to `-Train` |
 | `torch.compile` errors | it falls back to eager by itself |
-| Pod stopped or restarted | `.\runpod.ps1 -Status`, then `-Train`: it resumes from the last checkpoint |
+| Pod stopped or restarted | `.\runpod\runpod.ps1 -Status`, then `-Train`: it resumes from the last checkpoint |
 | "game's colors changed since this tokenizer was trained" | the art was edited: retrain the tokenizer and the world model |
 | The dream ignores the keys | check `control_ratio` in the evaluation report |

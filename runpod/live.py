@@ -71,7 +71,7 @@ def keeper():
         os.kill(pid, 0)
         return "running"
     except (OSError, ValueError):
-        return "finished" if os.path.exists(f"{ROOT}/runs/DONE") else "NOT RUNNING (start it again: .\runpod.ps1 -Train)"
+        return "finished" if os.path.exists(f"{ROOT}/runs/DONE") else "NOT RUNNING (start it again: .\\runpod\\runpod.ps1 -Train)"
 
 
 def screen():

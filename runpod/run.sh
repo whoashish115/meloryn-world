@@ -1,5 +1,5 @@
 #!/bin/bash
-# Everything the RunPod pod does, start to finish. Started by runpod/keep.sh (see runpod.ps1 -Train), which runs it again
+# Everything the RunPod pod does, start to finish. Started by runpod/keep.sh (see runpod\runpod.ps1 -Train), which runs it again
 # after a crash; it resumes from the last checkpoint and is safe to run again at any time.
 #   1 Python packages   2 tokenizer   3 world model with coarse tokens (base)   4 the same model grown to fine tokens
 #   (sharp) for the last HOURS_B hours   5 evaluation, verified backup, and with AUTOKILL=1 the pod deletes itself
@@ -40,9 +40,9 @@ backup() { local r=$1; shift; cp -f run.log runs/run.log 2>/dev/null; [ -n "${HF
 backed_up() { [ ! -f "runs/$1/latest.pt" ] || [ "runs/$1/FULL_OK" -nt "runs/$1/latest.pt" ]; }
 # delete this pod: with the pod's own key (runpodctl), and with the account key if -AutoKill stored one
 kill_self() {
-  [ "$AUTOKILL" = 1 ] || { say "the pod keeps running (no -AutoKill): delete it with  .\\runpod.ps1 -Destroy"; return; }
+  [ "$AUTOKILL" = 1 ] || { say "the pod keeps running (no -AutoKill): delete it with  .\\runpod\\runpod.ps1 -Destroy"; return; }
   local id="${RUNPOD_POD_ID:-}"
-  [ -n "$id" ] || { say "no pod id here: delete the pod yourself with  .\\runpod.ps1 -Destroy"; return; }
+  [ -n "$id" ] || { say "no pod id here: delete the pod yourself with  .\\runpod\\runpod.ps1 -Destroy"; return; }
   while :; do                                  # never give up: every hour costs money
     say "deleting this pod ($id)"
     command -v runpodctl >/dev/null 2>&1 && runpodctl pod delete "$id" >> runs/backup.log 2>&1
@@ -55,7 +55,7 @@ finish() {
   touch runs/DONE
   say "ALL DONE"
   if [ ! -f runs/base/latest.pt ] && [ ! -f runs/sharp/latest.pt ]; then say "there is no checkpoint to save"; kill_self; return; fi
-  [ -n "${HF_TOKEN:-}" ] || { say "no Hugging Face token: nothing backed up off the pod; download it with  .\\runpod.ps1 -Pull"; kill_self; return; }
+  [ -n "${HF_TOKEN:-}" ] || { say "no Hugging Face token: nothing backed up off the pod; download it with  .\\runpod\\runpod.ps1 -Pull"; kill_self; return; }
   while :; do
     for r in base sharp; do
       if ! backed_up $r; then backup $r --full || say "backup of $r failed: $(tail -n 1 runs/backup.log 2>/dev/null | cut -c1-200)"; fi

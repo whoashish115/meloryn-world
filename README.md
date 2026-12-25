@@ -96,10 +96,10 @@ Controls: arrows or A/D move, Space/Z/Up jump, X/J slash, R starts a new dream, 
 The whole pipeline runs on one RunPod H100 and is driven from your PC:
 
 ```powershell
-.\runpod.ps1 -Login             # RunPod, W&B and Hugging Face keys, stored encrypted
-.\runpod.ps1 -Create            # billing starts
-.\runpod.ps1 -Train -AutoKill   # tokenizer, coarse phase, fine phase, evaluation, backup, then the pod deletes itself
-.\runpod.ps1 -Live              # live training log
+.\runpod\runpod.ps1 -Login             # RunPod, W&B and Hugging Face keys, stored encrypted
+.\runpod\runpod.ps1 -Create            # billing starts
+.\runpod\runpod.ps1 -Train -AutoKill   # tokenizer, coarse phase, fine phase, evaluation, backup, then the pod deletes itself
+.\runpod\runpod.ps1 -Live              # live training log
 ```
 
 The run resumes after crashes, backs up to a private Hugging Face repo every 2 h and logs to Weights & Biases. On any
@@ -138,7 +138,7 @@ long free play and speed at 1, 2 and 4 drawing steps.
 game/                 the game: numpy, headless, plus the scripted players
 wm/                   tokenizer, diffusion transformer, training, evaluation, fast play, backups
 play/                 the real game, the dream in a window or a browser, the Hugging Face Space, the example clips
-runpod.ps1, runpod/   training on one rented RunPod H100
+runpod/               training on one rented RunPod H100, driven from your PC by runpod\runpod.ps1
 docs/                 the technical report, the guide, the figures and the README media (docs/media)
 make_site_media.py    pictures and GIFs for the project page
 ```
