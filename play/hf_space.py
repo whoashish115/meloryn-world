@@ -31,7 +31,8 @@ from game import Game, ScriptedPlayer, encode_action, to_rgb
 
 
 def gpu(duration):
-    """On ZeroGPU: borrow a GPU for at most `duration` seconds per call. Elsewhere: run as is."""
+    """On ZeroGPU: borrow a GPU for at most `duration` seconds per call (a number, or a function of the call's
+    arguments). Elsewhere: run as is."""
     return spaces.GPU(duration=duration) if spaces is not None else (lambda fn: fn)
 
 _repo_file = os.path.join(HERE, "model_repo.txt")
@@ -89,7 +90,14 @@ def real_game(seed, seconds):
     return gif(frames[10:])
 
 
-@gpu(duration=120)
+def dream_seconds(seed, preset, n_frames, steps):
+    """GPU time to ask ZeroGPU for: a dream takes about 1.2 s a frame on an RTX 3050 and far less on the Space's GPU.
+    Asking for little matters, since a visitor's daily ZeroGPU quota is only a few minutes and a call that asks
+    for more than is left is refused outright."""
+    return 10 + int(n_frames)
+
+
+@gpu(duration=dream_seconds)
 def dream(seed, preset, n_frames, steps):
     if MODELS is None:
         return None, "The model weights could not be loaded, so there is nothing to dream with. Random world still shows clips."
@@ -297,7 +305,7 @@ with gr.Blocks(title="Meloryn", fill_width=True) as demo:
                 seed = gr.Number(1, label="World seed", precision=0, minimum=0, min_width=120)
                 preset = gr.Dropdown(list(PRESETS), value="Run and jump", label="Inputs", min_width=140)
             with gr.Row(elem_classes="mh-line"):
-                n_frames = gr.Slider(1, 32, 8, step=1, label="Frames to dream (8)", min_width=120, elem_id="mh-frames")
+                n_frames = gr.Slider(1, 32, 32, step=1, label="Frames to dream (32)", min_width=120, elem_id="mh-frames")
                 steps = gr.Dropdown([1, 2, 3, 4], value=2, label="Drawing steps", min_width=140)
         with gr.Column(scale=1, min_width=170, elem_classes="mh-card", elem_id="mh-actions"):
             go = gr.Button("Dream", elem_id="mh-go", variant="primary")
