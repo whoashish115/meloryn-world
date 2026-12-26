@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/meloryn-banner.png" alt="Meloryn: a platformer dreamed by a neural network" width="100%"></p>
+<p align="center"><img src="docs/media/meloryn-banner.png" alt="Lumi, the heroine of Meloryn, above a hill of waves" width="100%"></p>
 
 <h1 align="center">Meloryn</h1>
 
