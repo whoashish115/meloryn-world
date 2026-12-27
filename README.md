@@ -31,17 +31,7 @@
 
 ## Overview
 
-Meloryn is an original 2D platformer (heroine Lumi, eight worlds, a final boss) and an action-conditioned world model
-trained on it. Given the last 31 frames and the button being pressed, the model generates the next frame. Run in a
-loop, a whole level is played inside the network with no game engine running.
-
-## Highlights
-
-- A 180M-parameter diffusion transformer with a 1.7M palette tokenizer that keeps the pixel art exact.
-- Trained on 95 million frames generated on the fly by the game itself, with no stored dataset.
-- 99.0% of pixels right eight frames ahead, and the heroine drawn correctly 99.6% of the time one frame ahead.
-- Plays at about 10 frames per second on an RTX 3050.
-- About 38 H100-equivalent hours of training on online cloud GPUs (about $110), with scripts that run the whole pipeline on one RunPod H100.
+Meloryn is an original 2D platformer featuring a heroine named Lumi, eight unique worlds, and a final boss, alongside an action-conditioned world model that simulates gameplay entirely within a neural network. The model consists of a 180M-parameter diffusion transformer and a 1.7M-parameter palette tokenizer designed to preserve pixel-art fidelity. Given the previous 31 frames and player input, it generates the next frame without relying on a game engine. Trained on 95 million frames generated on the fly without a stored dataset, Meloryn achieves 99.0% pixel accuracy eight frames ahead and 99.6% heroine reconstruction accuracy one frame ahead. It runs at approximately 10 FPS on an RTX 3050 and was trained using 38 H100-equivalent GPU hours at a total cost of approximately $110, with a fully reproducible training pipeline on a single RunPod H100.
 
 ## Results
 
